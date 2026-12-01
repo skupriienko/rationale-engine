@@ -1,27 +1,26 @@
-use std::slice;
-use std::str;
+#![forbid(unsafe_code)]
 
-#[derive(Default)]
-struct ScanMetrics {
-    chars: usize,
-    bytes: usize,
-    words: usize,
-    lines: usize,
-    headings: usize,
-    decision_blocks: usize,
-    bullets: usize,
-    tables: usize,
-    code_blocks: usize,
-    code_spans: usize,
-    numeric_metrics: usize,
-    cwe_rfc_iso_tokens: usize,
-    weasel_hits: usize,
-    changelog_verbs: usize,
-    todo_tbd_hits: usize,
-    one_way_door_hits: usize,
-    two_way_door_hits: usize,
-    kill_criteria_hits: usize,
-    sycophancy_hits: usize,
+#[derive(Default, Debug, Clone, PartialEq, Eq)]
+pub struct ScanMetrics {
+    pub chars: usize,
+    pub bytes: usize,
+    pub words: usize,
+    pub lines: usize,
+    pub headings: usize,
+    pub decision_blocks: usize,
+    pub bullets: usize,
+    pub tables: usize,
+    pub code_blocks: usize,
+    pub code_spans: usize,
+    pub numeric_metrics: usize,
+    pub cwe_rfc_iso_tokens: usize,
+    pub weasel_hits: usize,
+    pub changelog_verbs: usize,
+    pub todo_tbd_hits: usize,
+    pub one_way_door_hits: usize,
+    pub two_way_door_hits: usize,
+    pub kill_criteria_hits: usize,
+    pub sycophancy_hits: usize,
 }
 
 fn contains_ascii_ci(haystack: &str, needle: &str) -> usize {
@@ -71,7 +70,7 @@ fn strip_inline_code_and_count(line: &str, code_spans: &mut usize) -> String {
     out
 }
 
-pub fn scan_rationale_str(input: &str) -> String {
+pub fn analyze_metrics(input: &str) -> ScanMetrics {
     let mut m = ScanMetrics {
         chars: input.chars().count(),
         bytes: input.len(),
@@ -169,6 +168,11 @@ pub fn scan_rationale_str(input: &str) -> String {
         m.sycophancy_hits += contains_ascii_ci(&prose_buf, s);
     }
 
+    m
+}
+
+pub fn scan_rationale_str(input: &str) -> String {
+    let m = analyze_metrics(input);
     format!(
         "{{\"backend\":\"rust\",\"chars\":{},\"bytes\":{},\"words\":{},\"lines\":{},\"headings\":{},\"decision_blocks\":{},\"bullets\":{},\"tables\":{},\"code_blocks\":{},\"code_spans\":{},\"numeric_metrics\":{},\"cwe_rfc_iso_tokens\":{},\"weasel_hits\":{},\"changelog_verbs\":{},\"todo_tbd_hits\":{},\"one_way_door_hits\":{},\"two_way_door_hits\":{},\"kill_criteria_hits\":{},\"sycophancy_hits\":{}}}",
         m.chars,
@@ -193,38 +197,6 @@ pub fn scan_rationale_str(input: &str) -> String {
     )
 }
 
-#[no_mangle]
-pub extern "C" fn rationale_analyze_utf8(ptr: *const u8, len: usize, out_len: *mut usize) -> *mut u8 {
-    if ptr.is_null() || out_len.is_null() {
-        return std::ptr::null_mut();
-    }
-    let slice_bytes = unsafe { slice::from_raw_parts(ptr, len) };
-    let text = match str::from_utf8(slice_bytes) {
-        Ok(s) => s,
-        Err(_) => return std::ptr::null_mut(),
-    };
-    let json_str = scan_rationale_str(text);
-    let mut boxed = json_str.into_bytes().into_boxed_slice();
-    let res_len = boxed.len();
-    let res_ptr = boxed.as_mut_ptr();
-    std::mem::forget(boxed);
-    unsafe {
-        *out_len = res_len;
-    }
-    res_ptr
-}
-
-#[no_mangle]
-pub extern "C" fn rationale_free_buf(ptr: *mut u8, len: usize) {
-    if ptr.is_null() || len == 0 {
-        return;
-    }
-    unsafe {
-        let slice_ptr = std::ptr::slice_from_raw_parts_mut(ptr, len);
-        let _ = Box::from_raw(slice_ptr);
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -232,19 +204,20 @@ mod tests {
     #[test]
     fn ignores_todo_inside_inline_code_and_fences() {
         let doc = "---\ntitle: Test\n---\n# Decision 1: Test\n```python\n# TODO: inside fence\n```\nCheck `TODO` marker and CWE-367 with rollback in 15 ms.\n";
-        let out = scan_rationale_str(doc);
-        assert!(out.contains("\"todo_tbd_hits\":0"));
-        assert!(out.contains("\"cwe_rfc_iso_tokens\":1"));
-        assert!(out.contains("\"kill_criteria_hits\":1"));
-        assert!(out.contains("\"code_blocks\":1"));
+        let m = analyze_metrics(doc);
+        assert_eq!(m.todo_tbd_hits, 0);
+        assert_eq!(m.cwe_rfc_iso_tokens, 1);
+        assert_eq!(m.kill_criteria_hits, 1);
+        assert_eq!(m.code_blocks, 1);
     }
 
     #[test]
-    fn detects_bare_todo_and_doors() {
-        let doc = "## Decision 1: Migrate DB\nThis is a one-way door. TODO: add rollback.\n";
-        let out = scan_rationale_str(doc);
-        assert!(out.contains("\"todo_tbd_hits\":1"));
-        assert!(out.contains("\"one_way_door_hits\":1"));
-        assert!(out.contains("\"kill_criteria_hits\":1"));
+    fn detects_bare_todo_doors_and_sycophancy() {
+        let doc = "## Decision 1: Migrate DB\nGreat idea! This is a one-way door. TODO: add rollback.\n";
+        let m = analyze_metrics(doc);
+        assert_eq!(m.todo_tbd_hits, 1);
+        assert_eq!(m.one_way_door_hits, 1);
+        assert_eq!(m.kill_criteria_hits, 1);
+        assert_eq!(m.sycophancy_hits, 1);
     }
 }

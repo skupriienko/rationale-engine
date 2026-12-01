@@ -36,7 +36,7 @@ MCP_TOOLS: tuple[dict[str, Any], ...] = (
     },
     {
         "name": "rationale_verify",
-        "description": "Audit a Markdown proposal across all 5 General-to-Specific layers, per-decision blocks, and Rust C-ABI metrics.",
+        "description": "Audit a Markdown proposal across all 5 General-to-Specific layers, per-decision blocks, and Pure Safe Rust metrics.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -159,7 +159,7 @@ MCP_TOOLS: tuple[dict[str, Any], ...] = (
     },
     {
         "name": "rationale_benchmark",
-        "description": "Benchmark Rust C-ABI vs pure-Python scanner latency.",
+        "description": "Benchmark Pure Safe Rust vs pure-Python scanner latency.",
         "inputSchema": {
             "type": "object",
             "properties": {"iterations": {"type": "integer", "default": 200}},

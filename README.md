@@ -1,14 +1,14 @@
 # rationale-engine
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Rust: 2021 cdylib](https://img.shields.io/badge/rust-cdylib%20%2B%20std-orange.svg)](rust/Cargo.toml)
+[![Rust: 2021 (Pure Safe)](https://img.shields.io/badge/rust-safe%20%2B%200%20unsafe-orange.svg)](rust/Cargo.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Dependencies: Zero](https://img.shields.io/badge/dependencies-0%20(pure%20stdlib)-10b981.svg)](#installation)
 [![MCP: 12 Stdio Tools](https://img.shields.io/badge/MCP-12%20Stdio%20Tools-6366f1.svg)](#mcp-server-setup)
 
 **Stop merging unexplained diffs, sycophantic AI plans, and wishful strategy memos. Verify 5-layer first-principles rationale, pre-mortem failure modes, and falsifiable kill criteria in `< 80 µs` with zero dependencies.**
 
-Architecture docs rot into changelog lists (`"Switched to Redis"`), while RLHF models flatter weak proposals and bury irreversible bets. **`rationale-engine` (`v2.0.0`)** pairs a zero-dependency **Rust C-ABI UTF-8 scanner** with a **block-aware multi-decision parser**, **6 domain profiles** (`generic`, `software-engineering`, `ai-ml-systems`, `product-business`, `security-governance`, `scientific-research`), **42 epistemic rules** (including anti-sycophancy & ML baseline gates), **MCDA +/-15% sensitivity**, **7 export formats**, an **8-audience rigor advisor**, and a **12-tool Stdio MCP server** — with **0 runtime dependencies**.
+Architecture docs rot into changelog lists (`"Switched to Redis"`), while RLHF models flatter weak proposals and bury irreversible bets. **`rationale-engine` (`v2.0.0`)** pairs a zero-dependency **Pure Safe Rust (`#![forbid(unsafe_code)]`) UTF-8 scanner** with a **block-aware multi-decision parser**, **6 domain profiles** (`generic`, `software-engineering`, `ai-ml-systems`, `product-business`, `security-governance`, `scientific-research`), **42 epistemic rules** (including anti-sycophancy & ML baseline gates), **MCDA +/-15% sensitivity**, **7 export formats**, an **8-audience rigor advisor**, and a **12-tool Stdio MCP server** — with **0 runtime dependencies**.
 
 **[Try Live in Browser](https://skupriienko.github.io/#tab-rationale)** · **[AI & Benchmark Guide](docs/AI_AGENTIC_USAGE_AND_BENCHMARK.md)** · **[MCP Server Setup](#mcp-server-setup)** · **[Architecture](docs/ARCHITECTURE_AND_RATIONALE.md)** · **[Formal Specification](docs/SPECIFICATION_AND_LIMITATIONS.md)**
 
@@ -56,7 +56,7 @@ flowchart TD
     IN["Proposal Markdown + Profile"] --> WIRE{"Machine Wire Format?"}
     WIRE -->|"Yes (JSON-RPC / Protobuf / SQL)"| SKIP["Bypass Engine (LAW_07)"]
     WIRE -->|"No (Human Proposal)"| PARSE["Block-AST Parser (Per-Decision + Fence Isolation)"]
-    PARSE --> RUST["Rust C-ABI Scanner (O(N) UTF-8)"]
+    PARSE --> RUST["Pure Safe Rust Scanner (O(N) UTF-8)"]
     RUST --> RULES["36 Epistemic Rules + One-Way Door Gate"]
     RULES --> FSM["7-Law Rationale FSM + SVG Scorecard + SHA-256 Receipt"]
 ```
@@ -71,7 +71,7 @@ Install directly from GitHub in one command (`Python 3.10+`, `dependencies = []`
 pip install "git+https://github.com/skupriienko/rationale-engine.git"
 ```
 
-For local development with the optional zero-crate Rust `cdylib` accelerator:
+For local development with the optional zero-crate Pure Safe Rust (`#![forbid(unsafe_code)]`) accelerator:
 
 ```bash
 git clone https://github.com/skupriienko/rationale-engine.git
@@ -151,7 +151,7 @@ Add `rationale-engine` to Claude Code, Cursor, Windsurf, or any JSON-RPC 2.0 MCP
 | `rationale_svg` | Render light-atelier SVG scorecard |
 | `rationale_profiles` | List 6 built-in + custom domain profiles |
 | `rationale_register_profile` | Register a custom 5-layer profile at runtime |
-| `rationale_benchmark` | Benchmark Rust C-ABI vs Python scanner |
+| `rationale_benchmark` | Benchmark Pure Safe Rust vs Python scanner |
 
 ---
 

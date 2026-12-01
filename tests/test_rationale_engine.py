@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from rationale_engine import (
     analyze_rationale_fast,
     audit_rationale_fsm,
@@ -96,6 +98,7 @@ def test_rust_and_python_scanner_parity() -> None:
     py_res = analyze_rationale_python(SE_VALID_WITH_PROSE_MENTIONS)
     rust_res = analyze_rationale_rust(SE_VALID_WITH_PROSE_MENTIONS)
     assert rust_res is not None
+    assert rust_res["backend"] == "rust"
     for key in (
         "words",
         "headings",
@@ -104,11 +107,28 @@ def test_rust_and_python_scanner_parity() -> None:
         "todo_tbd_hits",
         "cwe_rfc_iso_tokens",
         "kill_criteria_hits",
+        "sycophancy_hits",
     ):
         assert rust_res[key] == py_res[key], f"Mismatch on {key}: rust={rust_res[key]} py={py_res[key]}"
 
     fast_res = analyze_rationale_fast(SE_VALID_WITH_PROSE_MENTIONS)
-    assert fast_res["backend"] == "rust"
+    assert fast_res["backend"] == "python"
+
+
+def test_zero_unsafe_and_zero_c_abi_invariant() -> None:
+    root = Path(__file__).resolve().parent.parent
+    lib_rs = (root / "rust" / "src" / "lib.rs").read_text(encoding="utf-8")
+    main_rs = (root / "rust" / "src" / "main.rs").read_text(encoding="utf-8")
+    cargo_toml = (root / "rust" / "Cargo.toml").read_text(encoding="utf-8")
+    bridge_py = (root / "src" / "rationale_engine" / "rust_bridge.py").read_text(encoding="utf-8")
+
+    assert "#![forbid(unsafe_code)]" in lib_rs
+    assert "#![forbid(unsafe_code)]" in main_rs
+    for forbidden in ("unsafe ", "unsafe{", 'extern "C"', "cdylib", "ctypes"):
+        assert forbidden not in lib_rs
+        assert forbidden not in main_rs
+        assert forbidden not in cargo_toml
+        assert forbidden not in bridge_py
 
 
 def test_7_law_fsm_fuzzer_and_wire_guard() -> None:

@@ -77,7 +77,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_adv.add_argument("--stage", default="auto")
     p_adv.add_argument("--door", default="auto")
 
-    p_bench = sub.add_parser("benchmark", help="Benchmark Rust C-ABI vs Python scanner.")
+    p_bench = sub.add_parser("benchmark", help="Benchmark Pure Safe Rust vs Python scanner.")
     p_bench.add_argument("--iterations", type=int, default=200)
 
     sub.add_parser("mcp", help="Run the 12-tool Stdio JSON-RPC 2.0 MCP server.")

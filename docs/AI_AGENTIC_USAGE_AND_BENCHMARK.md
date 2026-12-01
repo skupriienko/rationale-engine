@@ -12,7 +12,7 @@ Peer-reviewed ML and architecture research exposes five recurring failure modes 
 
 2. **Unfaithful Post-Hoc Rationalization (Turpin et al., NeurIPS 2023):** Models fabricate plausible Chain-of-Thought reasons after picking a biased answer. Enforcing **Layer 1 Invariants before Layer 4 Mechanism** (`Zheng et al., ICLR 2024`) forces deductive grounding first.
 
-3. **LLM-Modulo Verification Gap (Kambhampati et al., ICML 2024):** Autoregressive models cannot reliably self-verify state transitions. `rationale-engine` provides a deterministic Rust C-ABI + 7-Law FSM gate outside the LLM loop.
+3. **LLM-Modulo Verification Gap (Kambhampati et al., ICML 2024):** Autoregressive models cannot reliably self-verify state transitions. `rationale-engine` provides a deterministic Pure Safe Rust + 7-Law FSM gate outside the LLM loop.
 
 4. **Multi-Agent Compaction "Why-Loss":** Long agentic runs lose design intent when context compacts. Exporting `fmt="agent-handoff"` seals `DO_NOT_SIMPLIFY_AWAY` invariants across subagents.
 

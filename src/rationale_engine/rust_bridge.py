@@ -1,12 +1,12 @@
-"""C-ABI ctypes bridge to rust/target/release/librationale_rs with 1:1 Python fallback."""
+"""Safe subprocess bridge to the #![forbid(unsafe_code)] `rationale-rs` binary with 1:1 Python fallback."""
 
 from __future__ import annotations
 
-import ctypes
 import json
 import os
 import re
-import sys
+import shutil
+import subprocess  # noqa: S404
 import time
 from pathlib import Path
 from typing import Any
@@ -31,47 +31,21 @@ _SYCOPHANCY_RE = re.compile(
     re.IGNORECASE,
 )
 
-_LIB_CACHE: ctypes.CDLL | None = None
-_LIB_CHECKED = False
 
-
-def _candidate_lib_paths() -> list[Path]:
+def _find_rust_binary() -> Path | None:
     pkg_dir = Path(__file__).resolve().parent
     repo_root = pkg_dir.parent.parent
-    lib_name = (
-        "librationale_rs.dylib"
-        if sys.platform == "darwin"
-        else ("rationale_rs.dll" if os.name == "nt" else "librationale_rs.so")
-    )
-    return [
-        pkg_dir / lib_name,
-        repo_root / "rust" / "target" / "release" / lib_name,
-        repo_root / "rust" / "target" / "debug" / lib_name,
+    bin_name = "rationale-rs.exe" if os.name == "nt" else "rationale-rs"
+    candidates = [
+        pkg_dir / bin_name,
+        repo_root / "rust" / "target" / "release" / bin_name,
+        repo_root / "rust" / "target" / "debug" / bin_name,
     ]
-
-
-def _load_rust_lib() -> ctypes.CDLL | None:
-    global _LIB_CACHE, _LIB_CHECKED
-    if _LIB_CHECKED:
-        return _LIB_CACHE
-    _LIB_CHECKED = True
-    for candidate in _candidate_lib_paths():
+    for candidate in candidates:
         if candidate.is_file():
-            try:
-                lib = ctypes.CDLL(str(candidate))
-                lib.rationale_analyze_utf8.argtypes = [
-                    ctypes.c_char_p,
-                    ctypes.c_size_t,
-                    ctypes.POINTER(ctypes.c_size_t),
-                ]
-                lib.rationale_analyze_utf8.restype = ctypes.c_void_p
-                lib.rationale_free_buf.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
-                lib.rationale_free_buf.restype = None
-                _LIB_CACHE = lib
-                return lib
-            except OSError:
-                continue
-    return None
+            return candidate
+    found = shutil.which(bin_name)
+    return Path(found) if found else None
 
 
 def _strip_inline_code(line: str) -> tuple[str, int]:
@@ -90,7 +64,7 @@ def _strip_inline_code(line: str) -> tuple[str, int]:
 
 
 def analyze_rationale_python(text: str) -> dict[str, Any]:
-    """Pure-Python 1:1 fallback matching rust/src/lib.rs telemetry."""
+    """Pure-Python 1:1 scanner matching rust/src/lib.rs telemetry."""
     raw_lines = text.splitlines()
     idx = 0
     if raw_lines and raw_lines[0].strip() == "---":
@@ -174,25 +148,26 @@ def analyze_rationale_python(text: str) -> dict[str, Any]:
 
 
 def analyze_rationale_rust(text: str) -> dict[str, Any] | None:
-    """Invoke compiled Rust C-ABI scanner, freeing heap memory safely in finally."""
-    lib = _load_rust_lib()
-    if lib is None:
-        return None
-    raw = text.encode("utf-8")
-    out_len = ctypes.c_size_t(0)
-    ptr = lib.rationale_analyze_utf8(raw, len(raw), ctypes.byref(out_len))
-    if not ptr:
+    """Invoke the #![forbid(unsafe_code)] `rationale-rs` binary over stdin/stdout (zero C-ABI, zero unsafe)."""
+    bin_path = _find_rust_binary()
+    if bin_path is None:
         return None
     try:
-        payload = ctypes.string_at(ptr, out_len.value).decode("utf-8")
-        data = json.loads(payload)
+        proc = subprocess.run(  # noqa: S603
+            [str(bin_path)],
+            input=text.encode("utf-8"),
+            capture_output=True,
+            check=True,
+            timeout=5.0,
+        )
+        data = json.loads(proc.stdout.decode("utf-8"))
         return dict(data)
-    finally:
-        lib.rationale_free_buf(ptr, out_len.value)
+    except (OSError, subprocess.SubprocessError, json.JSONDecodeError):
+        return None
 
 
-def analyze_rationale_fast(text: str, *, prefer_rust: bool = True) -> dict[str, Any]:
-    """Scan rationale Markdown using Rust C-ABI when available, else pure Python."""
+def analyze_rationale_fast(text: str, *, prefer_rust: bool = False) -> dict[str, Any]:
+    """Scan rationale Markdown in-process (Python) or via the safe `rationale-rs` binary when requested."""
     if prefer_rust:
         rust_out = analyze_rationale_rust(text)
         if rust_out is not None:
@@ -201,27 +176,26 @@ def analyze_rationale_fast(text: str, *, prefer_rust: bool = True) -> dict[str, 
 
 
 def benchmark_backends(text: str, *, iterations: int = 200) -> dict[str, Any]:
-    """Benchmark Rust C-ABI vs pure-Python scanner latency."""
+    """Benchmark in-process Python scanner vs safe `rationale-rs` binary."""
     iters = max(1, min(iterations, 5000))
     t0 = time.perf_counter()
     for _ in range(iters):
         analyze_rationale_python(text)
     py_us = ((time.perf_counter() - t0) / iters) * 1_000_000.0
 
-    rust_available = _load_rust_lib() is not None
+    rust_available = _find_rust_binary() is not None
     rust_us: float | None = None
-    speedup: float | None = None
     if rust_available:
+        rust_iters = min(iters, 25)
         t1 = time.perf_counter()
-        for _ in range(iters):
+        for _ in range(rust_iters):
             analyze_rationale_rust(text)
-        rust_us = ((time.perf_counter() - t1) / iters) * 1_000_000.0
-        speedup = round(py_us / rust_us, 2) if rust_us > 0 else None
+        rust_us = ((time.perf_counter() - t1) / rust_iters) * 1_000_000.0
 
     return {
         "iterations": iters,
         "rust_available": rust_available,
+        "rust_forbid_unsafe": True,
         "python_us_per_call": round(py_us, 2),
-        "rust_us_per_call": round(rust_us, 2) if rust_us is not None else None,
-        "speedup_x": speedup,
+        "rust_cli_us_per_call": round(rust_us, 2) if rust_us is not None else None,
     }
