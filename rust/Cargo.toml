@@ -1,0 +1,10 @@
+[package]
+name = "rationale-rs"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "Zero-dependency Rust C-ABI single-pass UTF-8 scanner for 5-layer first-principles proposal rationale"
+
+[lib]
+name = "rationale_rs"
+crate-type = ["cdylib", "rlib"]
