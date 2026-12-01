@@ -26,6 +26,10 @@ _KILL_RE = re.compile(
     r"(?<![A-Za-z0-9_])(?:kill criteria|rollback|revert|stop-loss|abort trigger)(?![A-Za-z0-9_])",
     re.IGNORECASE,
 )
+_SYCOPHANCY_RE = re.compile(
+    r"(?<![A-Za-z0-9_])(?:great idea|excellent choice|seamless|future-proof|no downsides|blazingly fast)(?![A-Za-z0-9_])",
+    re.IGNORECASE,
+)
 
 _LIB_CACHE: ctypes.CDLL | None = None
 _LIB_CHECKED = False
@@ -165,6 +169,7 @@ def analyze_rationale_python(text: str) -> dict[str, Any]:
         "one_way_door_hits": len(_ONE_WAY_RE.findall(prose_buf)),
         "two_way_door_hits": len(_TWO_WAY_RE.findall(prose_buf)),
         "kill_criteria_hits": len(_KILL_RE.findall(prose_buf)),
+        "sycophancy_hits": len(_SYCOPHANCY_RE.findall(prose_buf)),
     }
 
 

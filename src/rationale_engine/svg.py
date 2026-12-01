@@ -36,6 +36,6 @@ def render_rationale_svg(report: Mapping[str, Any]) -> str:
         f'  <text x="20" y="106" font-family="ui-monospace,monospace" font-size="12" fill="#44403c">'
         f"Decisions: {decisions}  |  Layers: {present}/5  |  Backend: {backend}</text>\n"
         '  <text x="20" y="138" font-family="ui-monospace,monospace" font-size="11" fill="#78716c">'
-        "5-Layer First-Principles Gate  |  rationale-engine v1.0.0</text>\n"
+        "5-Layer First-Principles Gate  |  rationale-engine v2.0.0</text>\n"
         "</svg>\n"
     )

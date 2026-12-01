@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rationale-engine"
-version = "1.0.0"
+version = "2.0.0"
 description = "Zero-dependency Python + Rust C-ABI First-Principles 5-Layer Proposal Rationale, Pre-Mortem, MCDA Sensitivity, 7-Law FSM & 11-Tool MCP Engine"
 readme = "README.md"
 authors = [

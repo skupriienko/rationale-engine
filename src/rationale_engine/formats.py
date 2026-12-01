@@ -7,7 +7,15 @@ from typing import Any
 
 from rationale_engine.profiles import get_domain_profile
 
-SUPPORTED_EXPORT_FORMATS: tuple[str, ...] = ("5-layer", "madr", "github-pr", "executive-memo")
+SUPPORTED_EXPORT_FORMATS: tuple[str, ...] = (
+    "5-layer",
+    "madr",
+    "github-pr",
+    "executive-memo",
+    "y-statement",
+    "ml-design-doc",
+    "agent-handoff",
+)
 
 
 def export_rationale(
@@ -115,6 +123,51 @@ def export_rationale(
         ]
         return "\n".join(lines).rstrip() + "\n"
 
+    if norm_fmt == "y-statement":
+        return (
+            f"### Y-Statement: {title}\n\n"
+            f"In the context of **{_body(0)}**, facing **{_body(1)}**, "
+            f"we decided for **{decision_summary or title}** ({_body(3)}) "
+            f"and neglected alternatives ({_body(2)}), "
+            f"accepting edge cases and kill criteria (**{_body(4)}**).\n"
+        )
+
+    if norm_fmt == "ml-design-doc":
+        lines = [
+            f"# ML / AI System Design Doc: {title}",
+            "",
+            f"- **Owner:** {owner} | **Door:** `{door_label}` | **Profile:** `{resolved.slug}`",
+            "",
+            "## 1. Problem Framing & Information/Compute Axioms",
+            _body(0),
+            "",
+            "## 2. Failure Modes (Hallucination, Prompt Injection, Drift & Skew)",
+            _body(1),
+            "",
+            "## 3. Baseline vs. Model/Agent Trade-Offs (Latency, Cost & Compatibility)",
+            _body(2),
+            "",
+            "## 4. Pipeline, Guardrails & Tool/Serving Bindings",
+            _body(3),
+            "",
+            "## 5. Disaggregated Evals, Fallbacks & Kill Criteria",
+            _body(4),
+            "",
+        ]
+        return "\n".join(lines).rstrip() + "\n"
+
+    if norm_fmt == "agent-handoff":
+        lines = [
+            f"## Agent Causal Handoff: {title}",
+            f"- **Decision:** {decision_summary or title} (`{door_label}`)",
+            f"- **DO_NOT_SIMPLIFY_AWAY (L1 Invariant):** {_body(0)}",
+            f"- **Failure Hazard (L2):** {_body(1)}",
+            f"- **Rejected Path (L3):** {_body(2)}",
+            f"- **Mechanism (L4):** {_body(3)}",
+            f"- **Kill / Verify Gate (L5):** {_body(4)}",
+        ]
+        return "\n".join(lines).rstrip() + "\n"
+
     # executive-memo
     lines = [
         f"# Executive Decision Brief: {title}",
@@ -148,4 +201,7 @@ def list_export_formats() -> list[dict[str, Any]]:
         {"format": "madr", "description": "MADR 4.0 Architecture Decision Record"},
         {"format": "github-pr", "description": "Compact GitHub Pull Request rationale with checklist"},
         {"format": "executive-memo", "description": "BLUF-first 1-page executive decision brief"},
+        {"format": "y-statement", "description": "Compact 1-paragraph Zimmermann/Zdun Y-statement ADR"},
+        {"format": "ml-design-doc", "description": "Eugene Yan + Model Card 5-layer ML/LLM system spec"},
+        {"format": "agent-handoff", "description": "Token-compact causal handoff with DO_NOT_SIMPLIFY_AWAY invariants"},
     ]

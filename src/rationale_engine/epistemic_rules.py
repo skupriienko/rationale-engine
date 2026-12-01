@@ -28,6 +28,15 @@ _KILL_RE = re.compile(
     r"\b(?:kill criteria|rollback|revert|abort trigger|stop-loss|circuit breaker|критерії зупинки|відкат)\b",
     re.IGNORECASE,
 )
+_SYCOPHANCY_RE = re.compile(
+    r"(?<![A-Za-z0-9_])(?:great idea|excellent choice|seamless|future-proof|no downsides|blazingly fast|10x)(?![A-Za-z0-9_])",
+    re.IGNORECASE,
+)
+_ML_COMPLEX_RE = re.compile(r"\b(?:llm|rag|fine-tun|transformer|multi-agent)\b", re.IGNORECASE)
+_ML_BASELINE_RE = re.compile(r"\b(?:baseline|heuristic|deterministic|rule-based|lexical|bm25|tfidf)\b", re.IGNORECASE)
+_ML_EVAL_RE = re.compile(r"\b(?:eval|drift|slice|disaggregated|fallback|latency|p99)\b", re.IGNORECASE)
+_OWNER_RE = re.compile(r"\b(?:owner|director|lead|vp|manager|engineer|dri|single-threaded|відповідальн)\b", re.IGNORECASE)
+_NUMERIC_THRESHOLD_RE = re.compile(r"(?:\d+(?:\.\d+)?\s*(?:%|ms|s|sec|days|hours|mb|gb|\$|x)|<\s*\d+|>\s*\d+)", re.IGNORECASE)
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,6 +122,13 @@ EPISTEMIC_RULE_CATALOG: tuple[EpistemicRule, ...] = (
     EpistemicRule("RAT-034", "falsifiability_and_kill", "Permanent Regression Gate", "low", "Specify tests, fuzzing, or KPI thresholds locking the decision."),
     EpistemicRule("RAT-035", "falsifiability_and_kill", "Multi-Decision Completeness", "high", "Every Decision block in a multi-decision document must pass."),
     EpistemicRule("RAT-036", "falsifiability_and_kill", "Non-Machine-Wire Boundary", "critical", "Never apply prose rationale rewriting to raw wire payloads."),
+    # Family 7: ai_sycophancy_and_ml_rigor
+    EpistemicRule("RAT-037", "ai_sycophancy_and_ml_rigor", "Zero RLHF Sycophancy & Hype", "medium", "Strip flattering or hype phrases ('great idea', 'seamless', 'future-proof', 'no downsides')."),
+    EpistemicRule("RAT-038", "ai_sycophancy_and_ml_rigor", "ML/LLM Simple Baseline Comparison", "medium", "AI/ML proposals using LLMs or RAG in Layer 3 should compare a simple deterministic baseline."),
+    EpistemicRule("RAT-039", "ai_sycophancy_and_ml_rigor", "ML Disaggregated Eval & Drift Gate", "low", "AI/ML Layer 5 should specify slice evals, drift alerts, or deterministic fallback."),
+    EpistemicRule("RAT-040", "ai_sycophancy_and_ml_rigor", "SPADE Single-Threaded Ownership", "low", "Generic/Product Layer 4 should name a single-threaded owner or role."),
+    EpistemicRule("RAT-041", "ai_sycophancy_and_ml_rigor", "No Solution-First Premature Commitment", "low", "Layer 1 should state invariant constraints rather than praising a vendor/tool."),
+    EpistemicRule("RAT-042", "ai_sycophancy_and_ml_rigor", "Quantified Kill Threshold on One-Way Doors", "medium", "One-Way Door Layer 5 kill criteria should include a concrete numeric threshold."),
 )
 
 
@@ -296,6 +312,16 @@ def _audit_single_decision(
                 f"Decision {dec.index}: One-Way Door or strict audit requires explicit kill/rollback criteria in Layer 5.",
             )
         )
+    elif must_have_kill and l5_body and not _NUMERIC_THRESHOLD_RE.search(l5_body):
+        findings.append(
+            RuleFinding(
+                "RAT-042",
+                "ai_sycophancy_and_ml_rigor",
+                "medium",
+                dec.index,
+                f"Decision {dec.index}: One-Way Door kill criteria in Layer 5 should include a numeric threshold (%, ms, days, $).",
+            )
+        )
     elif not _DOOR_RE.search(dec.raw_text) and l3_body and len(l3_body) < 100:
         findings.append(
             RuleFinding(
@@ -304,5 +330,50 @@ def _audit_single_decision(
                 "low",
                 dec.index,
                 f"Decision {dec.index}: Consider classifying reversibility (One-Way vs Two-Way Door).",
+            )
+        )
+
+    if _SYCOPHANCY_RE.search(dec.raw_text):
+        findings.append(
+            RuleFinding(
+                "RAT-037",
+                "ai_sycophancy_and_ml_rigor",
+                "medium",
+                dec.index,
+                f"Decision {dec.index}: RLHF sycophancy or unverified hype phrase detected ('seamless', 'future-proof', 'great idea').",
+            )
+        )
+
+    if profile.slug == "ai-ml-systems":
+        if l3_body and _ML_COMPLEX_RE.search(l3_body) and not _ML_BASELINE_RE.search(l3_body):
+            findings.append(
+                RuleFinding(
+                    "RAT-038",
+                    "ai_sycophancy_and_ml_rigor",
+                    "medium",
+                    dec.index,
+                    f"Decision {dec.index}: AI/ML Layer 3 proposes LLM/RAG/fine-tuning without contrasting a simple deterministic baseline.",
+                )
+            )
+        if l5_body and not _ML_EVAL_RE.search(l5_body):
+            findings.append(
+                RuleFinding(
+                    "RAT-039",
+                    "ai_sycophancy_and_ml_rigor",
+                    "low",
+                    dec.index,
+                    f"Decision {dec.index}: AI/ML Layer 5 should specify eval slices, drift monitoring, or fallback.",
+                )
+            )
+
+    l4_body = by_order.get(4, "")
+    if profile.slug in {"generic", "product-business"} and l4_body and not _OWNER_RE.search(l4_body):
+        findings.append(
+            RuleFinding(
+                "RAT-040",
+                "ai_sycophancy_and_ml_rigor",
+                "low",
+                dec.index,
+                f"Decision {dec.index}: Generic/Product Layer 4 should name a single-threaded accountable owner.",
             )
         )

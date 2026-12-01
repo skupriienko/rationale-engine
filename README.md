@@ -4,13 +4,13 @@
 [![Rust: 2021 cdylib](https://img.shields.io/badge/rust-cdylib%20%2B%20std-orange.svg)](rust/Cargo.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Dependencies: Zero](https://img.shields.io/badge/dependencies-0%20(pure%20stdlib)-10b981.svg)](#installation)
-[![MCP: 11 Stdio Tools](https://img.shields.io/badge/MCP-11%20Stdio%20Tools-6366f1.svg)](#mcp-server-setup)
+[![MCP: 12 Stdio Tools](https://img.shields.io/badge/MCP-12%20Stdio%20Tools-6366f1.svg)](#mcp-server-setup)
 
-**Stop merging unexplained diffs and wishful strategy memos. Verify 5-layer first-principles rationale, pre-mortem failure modes, and falsifiable kill criteria in `< 80 µs` with zero dependencies.**
+**Stop merging unexplained diffs, sycophantic AI plans, and wishful strategy memos. Verify 5-layer first-principles rationale, pre-mortem failure modes, and falsifiable kill criteria in `< 80 µs` with zero dependencies.**
 
-Architecture docs rot into changelog lists (`"Switched to Redis"`), while executive memos hide irreversible bets behind vague optimism. **`rationale-engine` (`v1.0.0`)** pairs a zero-dependency **Rust C-ABI UTF-8 scanner** with a **block-aware multi-decision Markdown parser**, **6 domain profiles** (including **Generic** and **Software Engineering**), **36 epistemic rules**, **MCDA +/-15% sensitivity analysis**, and an **11-tool Stdio MCP server** — with **0 runtime dependencies** and **0 external API keys**.
+Architecture docs rot into changelog lists (`"Switched to Redis"`), while RLHF models flatter weak proposals and bury irreversible bets. **`rationale-engine` (`v2.0.0`)** pairs a zero-dependency **Rust C-ABI UTF-8 scanner** with a **block-aware multi-decision parser**, **6 domain profiles** (`generic`, `software-engineering`, `ai-ml-systems`, `product-business`, `security-governance`, `scientific-research`), **42 epistemic rules** (including anti-sycophancy & ML baseline gates), **MCDA +/-15% sensitivity**, **7 export formats**, an **8-audience rigor advisor**, and a **12-tool Stdio MCP server** — with **0 runtime dependencies**.
 
-**[Try Live in Browser](https://skupriienko.github.io/#tab-rationale)** · **[10-Second Install](#installation)** · **[MCP Server Setup](#mcp-server-setup)** · **[Architecture](docs/ARCHITECTURE_AND_RATIONALE.md)** · **[Formal Specification](docs/SPECIFICATION_AND_LIMITATIONS.md)**
+**[Try Live in Browser](https://skupriienko.github.io/#tab-rationale)** · **[AI & Benchmark Guide](docs/AI_AGENTIC_USAGE_AND_BENCHMARK.md)** · **[MCP Server Setup](#mcp-server-setup)** · **[Architecture](docs/ARCHITECTURE_AND_RATIONALE.md)** · **[Formal Specification](docs/SPECIFICATION_AND_LIMITATIONS.md)**
 
 ---
 
@@ -146,7 +146,8 @@ Add `rationale-engine` to Claude Code, Cursor, Windsurf, or any JSON-RPC 2.0 MCP
 
 | Utility Tool | Purpose |
 | :--- | :--- |
-| `rationale_rules` | List all 36 epistemic rules across 6 families |
+| `rationale_advise` | Recommend rigor tier (`bypass`..`strict_one_way_gate`) for 8 audiences & AI stages |
+| `rationale_rules` | List all 42 epistemic rules across 7 families |
 | `rationale_svg` | Render light-atelier SVG scorecard |
 | `rationale_profiles` | List 6 built-in + custom domain profiles |
 | `rationale_register_profile` | Register a custom 5-layer profile at runtime |

@@ -2,6 +2,16 @@
 
 All notable changes to `rationale-engine` are documented here.
 
+## [2.0.0] - 2026-12-01
+
+### Added
+- `advisor.py`: `advise_rationale_usage()` + `AUDIENCE_CATALOG` (8 target audiences) + `AI_WORKFLOW_STAGES` (6 AI/LLM/ML/Agentic lifecycle stages) + 4 rigor tiers (`bypass`, `compact_inline`, `standard_5_layer`, `strict_one_way_gate`).
+- Expanded epistemic rules from 36 to 42 across 7 families (`RAT-037`..`RAT-042`: RLHF sycophancy & hype detection, ML simple-baseline comparison, disaggregated eval/drift gate, SPADE single-threaded ownership, solution-first check, and quantified One-Way Door numeric kill thresholds).
+- Rust `rationale_rs` & Python fallback 1:1 `sycophancy_hits` telemetry.
+- Expanded export formats from 4 to 7 (`5-layer`, `madr`, `github-pr`, `executive-memo`, `y-statement`, `ml-design-doc`, `agent-handoff`).
+- 12th MCP tool `rationale_advise` and CLI commands `advise` & `audiences`.
+- `docs/AI_AGENTIC_USAGE_AND_BENCHMARK.md` covering scientific grounding, rigor tiers, and 8-audience calibration.
+
 ## [1.0.0] - 2026-12-01
 
 ### Added

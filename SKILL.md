@@ -2,12 +2,12 @@
 name: rationale-engine
 description: Universal First-Principles 5-Layer Proposal Rationale, Pre-Mortem, MCDA Sensitivity, 7-Law FSM & 11-Tool MCP Engine (Python + Rust C-ABI) for both Generic Strategy and Software Engineering decisions.
 tags: [rationale, adr, first-principles, decision-making, mcda, fsm, rust, mcp]
-version: "1.0.0"
+version: "2.0.0"
 ---
 
-# Rationale Engine (`v1.0.0`)
+# Rationale Engine (`v2.0.0`)
 
-Use `rationale_engine` (Python API, CLI, or 11-tool stdio MCP server) whenever an AI workflow or engineering team proposes a non-trivial decision, RFC, ADR, migration, refactoring, or executive strategy memo.
+Use `rationale_engine` (Python API, CLI, or 12-tool stdio MCP server) whenever an AI workflow or engineering team proposes a non-trivial decision, RFC, ADR, migration, refactoring, ML pipeline, or executive strategy memo. Call `rationale_advise` first to skip trivial two-way edits (`bypass`) or calibrate rigor across 8 audiences.
 
 ```mermaid
 flowchart LR
@@ -23,5 +23,6 @@ flowchart LR
 - **Template (Software Engineering):** `rationale-engine template --profile software-engineering --title "POSIX FD Streaming"`
 - **Verify:** `rationale-engine verify --file proposal.md --profile auto --json`
 - **6-Stage Chain:** `rationale-engine chain --file proposal.md --profile auto --json`
-- **Export MADR/PR:** `rationale-engine export --title "Adopt SQLite WAL" --profile software-engineering --format madr`
-- **MCP (`11` tools):** `rationale-engine mcp` (`rationale_template`, `rationale_verify`, `rationale_chain`, `rationale_fsm`, `rationale_mcda`, `rationale_export`, `rationale_rules`, `rationale_svg`, `rationale_profiles`, `rationale_register_profile`, `rationale_benchmark`)
+- **Advise (When/Why/Audience):** `rationale-engine advise --task "Migrate RAG pipeline" --audience ml_ai_systems_engineer`
+- **Export MADR/ML/Agent:** `rationale-engine export --title "Adopt SQLite WAL" --profile software-engineering --format madr`
+- **MCP (`12` tools):** `rationale-engine mcp` (`rationale_advise`, `rationale_template`, `rationale_verify`, `rationale_chain`, `rationale_fsm`, `rationale_mcda`, `rationale_export`, `rationale_rules`, `rationale_svg`, `rationale_profiles`, `rationale_register_profile`, `rationale_benchmark`)

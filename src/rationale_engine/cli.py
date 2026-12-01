@@ -8,6 +8,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from rationale_engine.advisor import advise_rationale_usage, list_audiences
 from rationale_engine.auditor import render_rationale_template, verify_rationale
 from rationale_engine.epistemic_rules import EPISTEMIC_RULE_CATALOG
 from rationale_engine.formats import export_rationale
@@ -66,13 +67,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_exp.add_argument("--door", dest="door_type", default="two_way")
     p_exp.add_argument("--summary", default="")
 
-    sub.add_parser("rules", help="List all 36 epistemic audit rules.")
+    sub.add_parser("rules", help="List all 42 epistemic audit rules.")
     sub.add_parser("profiles", help="List all built-in and custom domain profiles.")
+    sub.add_parser("audiences", help="List all 8 supported target audiences.")
+
+    p_adv = sub.add_parser("advise", help="Recommend rigor tier, profile, and format for a task & audience.")
+    p_adv.add_argument("--task", required=True)
+    p_adv.add_argument("--audience", default="staff_principal_engineer")
+    p_adv.add_argument("--stage", default="auto")
+    p_adv.add_argument("--door", default="auto")
 
     p_bench = sub.add_parser("benchmark", help="Benchmark Rust C-ABI vs Python scanner.")
     p_bench.add_argument("--iterations", type=int, default=200)
 
-    sub.add_parser("mcp", help="Run the 11-tool Stdio JSON-RPC 2.0 MCP server.")
+    sub.add_parser("mcp", help="Run the 12-tool Stdio JSON-RPC 2.0 MCP server.")
 
     args = parser.parse_args(list(argv) if argv is not None else None)
 
@@ -86,6 +94,20 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "rules":
         print(json.dumps([r.to_dict() for r in EPISTEMIC_RULE_CATALOG], indent=2))
+        return 0
+
+    if args.command == "audiences":
+        print(json.dumps(list_audiences(), indent=2))
+        return 0
+
+    if args.command == "advise":
+        res = advise_rationale_usage(
+            args.task,
+            audience=args.audience,
+            ai_stage=args.stage,
+            door_type=args.door,
+        )
+        print(json.dumps(res, indent=2))
         return 0
 
     if args.command == "benchmark":

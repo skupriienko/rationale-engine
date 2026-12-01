@@ -6,9 +6,10 @@ import json
 import sys
 from typing import Any
 
+from rationale_engine.advisor import advise_rationale_usage, list_audiences
 from rationale_engine.auditor import render_rationale_template, verify_rationale
 from rationale_engine.epistemic_rules import EPISTEMIC_RULE_CATALOG
-from rationale_engine.formats import export_rationale
+from rationale_engine.formats import SUPPORTED_EXPORT_FORMATS, export_rationale
 from rationale_engine.fsm import audit_rationale_fsm
 from rationale_engine.mcda import evaluate_tradeoff_matrix
 from rationale_engine.pipeline import run_rationale_chain
@@ -90,13 +91,13 @@ MCP_TOOLS: tuple[dict[str, Any], ...] = (
     },
     {
         "name": "rationale_export",
-        "description": "Export a 5-layer rationale into canonical 5-layer, MADR 4.0 ADR, GitHub PR, or Executive Memo format.",
+        "description": "Export a 5-layer rationale into 5-layer, MADR 4.0, GitHub PR, Executive Memo, Y-statement, ML Design Doc, or Agent Handoff format.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "title": {"type": "string"},
                 "profile": {"type": "string", "default": "generic"},
-                "format": {"type": "string", "enum": ["5-layer", "madr", "github-pr", "executive-memo"], "default": "5-layer"},
+                "format": {"type": "string", "enum": list(SUPPORTED_EXPORT_FORMATS), "default": "5-layer"},
                 "door_type": {"type": "string", "default": "two_way"},
                 "decision_summary": {"type": "string", "default": ""},
                 "layers": {"type": "object"},
@@ -106,8 +107,23 @@ MCP_TOOLS: tuple[dict[str, Any], ...] = (
     },
     {
         "name": "rationale_rules",
-        "description": "List all 36 deterministic epistemic rules across 6 families.",
+        "description": "List all 42 deterministic epistemic rules across 7 families.",
         "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "rationale_advise",
+        "description": "Recommend whether, when, why, and at what rigor tier (bypass, compact_inline, standard_5_layer, strict_one_way_gate) to apply 5-layer rationale across 8 audiences and 6 AI/ML workflow stages.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "task_description": {"type": "string"},
+                "audience": {"type": "string", "default": "staff_principal_engineer"},
+                "ai_stage": {"type": "string", "default": "auto"},
+                "door_type": {"type": "string", "default": "auto"},
+                "is_machine_wire": {"type": "boolean", "default": False},
+            },
+            "required": ["task_description"],
+        },
     },
     {
         "name": "rationale_svg",
@@ -220,6 +236,17 @@ def handle_tool_call(name: str, args: dict[str, Any]) -> dict[str, Any]:
             default_door_type=str(args.get("default_door_type", "two_way")),
         )
         return prof.to_dict()
+    if name == "rationale_advise":
+        return {
+            **advise_rationale_usage(
+                str(args["task_description"]),
+                audience=str(args.get("audience", "staff_principal_engineer")),
+                ai_stage=str(args.get("ai_stage", "auto")),
+                door_type=str(args.get("door_type", "auto")),
+                is_machine_wire=bool(args.get("is_machine_wire", False)),
+            ),
+            "audiences_available": [a["slug"] for a in list_audiences()],
+        }
     if name == "rationale_benchmark":
         sample = render_rationale_template("Benchmark", profile="software-engineering")
         return benchmark_backends(sample, iterations=int(args.get("iterations", 200)))
@@ -245,7 +272,7 @@ def handle_jsonrpc_request(req: dict[str, Any]) -> dict[str, Any] | None:
             "result": {
                 "protocolVersion": chosen,
                 "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": {"name": "rationale-engine", "version": "1.0.0"},
+                "serverInfo": {"name": "rationale-engine", "version": "2.0.0"},
             },
         }
     if method == "tools/list":

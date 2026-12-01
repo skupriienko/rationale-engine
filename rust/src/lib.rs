@@ -21,6 +21,7 @@ struct ScanMetrics {
     one_way_door_hits: usize,
     two_way_door_hits: usize,
     kill_criteria_hits: usize,
+    sycophancy_hits: usize,
 }
 
 fn contains_ascii_ci(haystack: &str, needle: &str) -> usize {
@@ -164,9 +165,12 @@ pub fn scan_rationale_str(input: &str) -> String {
     for k in ["kill criteria", "rollback", "revert", "stop-loss", "abort trigger"] {
         m.kill_criteria_hits += contains_ascii_ci(&prose_buf, k);
     }
+    for s in ["great idea", "excellent choice", "seamless", "future-proof", "no downsides", "blazingly fast"] {
+        m.sycophancy_hits += contains_ascii_ci(&prose_buf, s);
+    }
 
     format!(
-        "{{\"backend\":\"rust\",\"chars\":{},\"bytes\":{},\"words\":{},\"lines\":{},\"headings\":{},\"decision_blocks\":{},\"bullets\":{},\"tables\":{},\"code_blocks\":{},\"code_spans\":{},\"numeric_metrics\":{},\"cwe_rfc_iso_tokens\":{},\"weasel_hits\":{},\"changelog_verbs\":{},\"todo_tbd_hits\":{},\"one_way_door_hits\":{},\"two_way_door_hits\":{},\"kill_criteria_hits\":{}}}",
+        "{{\"backend\":\"rust\",\"chars\":{},\"bytes\":{},\"words\":{},\"lines\":{},\"headings\":{},\"decision_blocks\":{},\"bullets\":{},\"tables\":{},\"code_blocks\":{},\"code_spans\":{},\"numeric_metrics\":{},\"cwe_rfc_iso_tokens\":{},\"weasel_hits\":{},\"changelog_verbs\":{},\"todo_tbd_hits\":{},\"one_way_door_hits\":{},\"two_way_door_hits\":{},\"kill_criteria_hits\":{},\"sycophancy_hits\":{}}}",
         m.chars,
         m.bytes,
         m.words,
@@ -184,7 +188,8 @@ pub fn scan_rationale_str(input: &str) -> String {
         m.todo_tbd_hits,
         m.one_way_door_hits,
         m.two_way_door_hits,
-        m.kill_criteria_hits
+        m.kill_criteria_hits,
+        m.sycophancy_hits
     )
 }
 
