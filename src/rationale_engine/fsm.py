@@ -117,7 +117,7 @@ def audit_rationale_fsm(
 
 def fuzz_rationale_fsm(*, trials: int = 128, seed: int = 42) -> dict[str, Any]:
     """Deterministically fuzz the 7-state Rationale FSM for reachability and zero deadlocks."""
-    rng = random.Random(seed)  # noqa: S311
+    rng = random.Random(seed)  # noqa: S311  # nosec B311
     completed = 0
     for _ in range(max(1, trials)):
         curr = "CONTEXT_BLUF"

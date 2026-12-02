@@ -1,4 +1,4 @@
-"""Tests for domain profiles, Ukrainian aliases, MCDA sensitivity, exports, CLI, and 11-tool MCP."""
+"""Tests for domain profiles, Ukrainian aliases, MCDA sensitivity, exports, CLI, and 12-tool MCP."""
 
 from __future__ import annotations
 

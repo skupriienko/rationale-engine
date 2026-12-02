@@ -1,6 +1,6 @@
 ---
 name: rationale-engine
-description: Universal First-Principles 5-Layer Proposal Rationale, Pre-Mortem, MCDA Sensitivity, 7-Law FSM & 11-Tool MCP Engine (Python + Pure Safe Rust) for both Generic Strategy and Software Engineering decisions.
+description: Universal First-Principles 5-Layer Proposal Rationale, Pre-Mortem, MCDA Sensitivity, 7-Law FSM & 12-Tool MCP Engine (Python + Pure Safe Rust) for both Generic Strategy and Software Engineering decisions.
 tags: [rationale, adr, first-principles, decision-making, mcda, fsm, rust, mcp]
 version: "2.0.0"
 ---
@@ -13,7 +13,7 @@ Use `rationale_engine` (Python API, CLI, or 12-tool stdio MCP server) whenever a
 flowchart LR
     A["1. Wire Gate"] --> B["2. Domain Profile (Generic / SE)"]
     B --> C["3. Block-AST + Pure Safe Rust Scan"]
-    C --> D["4. 36 Epistemic Rules + Door Check"]
+    C --> D["4. 42 Epistemic Rules + Door Check"]
     D --> E["5. 7-Law FSM + SVG + SHA-256 Receipt"]
 ```
 

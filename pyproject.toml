@@ -5,12 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "rationale-engine"
 version = "2.0.0"
-description = "Zero-dependency Python + Pure Safe Rust First-Principles 5-Layer Proposal Rationale, Pre-Mortem, MCDA Sensitivity, 7-Law FSM & 11-Tool MCP Engine"
+description = "Zero-dependency Python + Pure Safe Rust First-Principles 5-Layer Proposal Rationale, Pre-Mortem, MCDA Sensitivity, 7-Law FSM & 12-Tool MCP Engine"
 readme = "README.md"
 authors = [
   { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
 ]
-license = "MIT"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.10"
 keywords = [
   "ai-agents",
@@ -52,7 +53,7 @@ dev = [
 rationale-engine = "rationale_engine.cli:main"
 
 [project.urls]
-Homepage = "https://skupriienko.github.io/#tab-rationale"
+Homepage = "https://github.com/skupriienko/rationale-engine"
 Repository = "https://github.com/skupriienko/rationale-engine.git"
 Issues = "https://github.com/skupriienko/rationale-engine/issues"
 
@@ -65,8 +66,16 @@ rationale_engine = ["py.typed"]
 [tool.pytest.ini_options]
 minversion = "8.0"
 pythonpath = ["src"]
-addopts = "-ra -q --strict-markers"
+addopts = "-W error"
 testpaths = ["tests"]
+markers = ["fuzz_long: long-running atheris fuzzing"]
+
+[tool.mutmut]
+paths_to_mutate = ["src/rationale_engine/mcda.py", "src/rationale_engine/fsm.py"]
+tests_dir = ["tests/"]
+also_copy = ["pyproject.toml", "README.md", "LICENSE", "NOTICE", "SKILL.md", "docs/", "examples/", "rust/", "src/rationale_engine/"]
+pytest_add_cli_args = ["-p", "no:randomly", "-p", "no:cacheprovider"]
+pytest_add_cli_args_test_selection = ["-m", "not fuzz_long"]
 
 [tool.ruff]
 line-length = 120

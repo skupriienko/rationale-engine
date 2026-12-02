@@ -1,4 +1,4 @@
-"""11-tool Stdio JSON-RPC 2.0 MCP server for rationale-engine."""
+"""12-tool Stdio JSON-RPC 2.0 MCP server for rationale-engine."""
 
 from __future__ import annotations
 

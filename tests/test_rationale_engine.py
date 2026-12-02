@@ -121,6 +121,7 @@ def test_zero_unsafe_and_zero_c_abi_invariant() -> None:
     main_rs = (root / "rust" / "src" / "main.rs").read_text(encoding="utf-8")
     cargo_toml = (root / "rust" / "Cargo.toml").read_text(encoding="utf-8")
     bridge_py = (root / "src" / "rationale_engine" / "rust_bridge.py").read_text(encoding="utf-8")
+    rust_core_files = list((root / "src" / "rationale_engine" / "rust_core").glob("*.py"))
 
     assert "#![forbid(unsafe_code)]" in lib_rs
     assert "#![forbid(unsafe_code)]" in main_rs
@@ -129,6 +130,8 @@ def test_zero_unsafe_and_zero_c_abi_invariant() -> None:
         assert forbidden not in main_rs
         assert forbidden not in cargo_toml
         assert forbidden not in bridge_py
+        for rcf in rust_core_files:
+            assert forbidden not in rcf.read_text(encoding="utf-8")
 
 
 def test_7_law_fsm_fuzzer_and_wire_guard() -> None:

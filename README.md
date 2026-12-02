@@ -2,7 +2,7 @@
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![Rust: 2021 (Pure Safe)](https://img.shields.io/badge/rust-safe%20%2B%200%20unsafe-orange.svg)](rust/Cargo.toml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Dependencies: Zero](https://img.shields.io/badge/dependencies-0%20(pure%20stdlib)-10b981.svg)](#installation)
 [![MCP: 12 Stdio Tools](https://img.shields.io/badge/MCP-12%20Stdio%20Tools-6366f1.svg)](#mcp-server-setup)
 
@@ -49,7 +49,7 @@ Additional built-in profiles: `product-business`, `ai-ml-systems`, `security-gov
 
 ---
 
-## Architecture (`v1.0.0`)
+## Architecture (`v2.0.0`)
 
 ```mermaid
 flowchart TD
@@ -57,7 +57,7 @@ flowchart TD
     WIRE -->|"Yes (JSON-RPC / Protobuf / SQL)"| SKIP["Bypass Engine (LAW_07)"]
     WIRE -->|"No (Human Proposal)"| PARSE["Block-AST Parser (Per-Decision + Fence Isolation)"]
     PARSE --> RUST["Pure Safe Rust Scanner (O(N) UTF-8)"]
-    RUST --> RULES["36 Epistemic Rules + One-Way Door Gate"]
+    RUST --> RULES["42 Epistemic Rules + One-Way Door Gate"]
     RULES --> FSM["7-Law Rationale FSM + SVG Scorecard + SHA-256 Receipt"]
 ```
 
@@ -178,4 +178,10 @@ ruff check src tests examples && mypy --strict src/rationale_engine && pytest -W
 - **Best Fit:** Architecture Decision Records (ADRs), RFCs, migrations, security hardening, executive strategy memos, product bets, and research protocols.
 - **Do NOT Use On:** Machine wire formats (`JSON-RPC`, `Protobuf`, `SQL DDL`), trivial typo fixes, or routine formatting commits.
 
-See [docs/ARCHITECTURE_AND_RATIONALE.md](docs/ARCHITECTURE_AND_RATIONALE.md) and [docs/SPECIFICATION_AND_LIMITATIONS.md](docs/SPECIFICATION_AND_LIMITATIONS.md) for formal specifications.
+See [docs/ARCHITECTURE_AND_RATIONALE.md](docs/ARCHITECTURE_AND_RATIONALE.md), [docs/USAGE_AND_EXAMPLES.md](docs/USAGE_AND_EXAMPLES.md), and [docs/SPECIFICATION_AND_LIMITATIONS.md](docs/SPECIFICATION_AND_LIMITATIONS.md) for formal specifications.
+
+---
+
+## License
+
+Licensed under [Apache-2.0](LICENSE) with [NOTICE](NOTICE).

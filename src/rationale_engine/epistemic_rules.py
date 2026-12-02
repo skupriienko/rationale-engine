@@ -1,4 +1,4 @@
-"""36 deterministic epistemic rules across 6 families for 5-layer rationale verification."""
+"""42 deterministic epistemic rules across 7 families for 5-layer rationale verification."""
 
 from __future__ import annotations
 
@@ -140,7 +140,7 @@ def evaluate_epistemic_rules(
     door_type: str = "auto",
     require_kill_criteria: bool = False,
 ) -> tuple[list[RuleFinding], list[str], list[str], list[str], list[str], bool]:
-    """Evaluate all decisions against the 36 epistemic rules.
+    """Evaluate all decisions against the 42 epistemic rules.
 
     Returns (findings, present_layers, missing_layers, order_violations, shallow_warnings, order_preserved).
     """

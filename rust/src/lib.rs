@@ -1,5 +1,8 @@
 #![forbid(unsafe_code)]
 
+use std::io::{self, BufRead, Write};
+use std::str;
+
 #[derive(Default, Debug, Clone, PartialEq, Eq)]
 pub struct ScanMetrics {
     pub chars: usize,
@@ -40,8 +43,9 @@ fn contains_ascii_ci(haystack: &str, needle: &str) -> usize {
             }
         }
         if matched {
-            let left_ok = i == 0 || !h[i - 1].is_ascii_alphanumeric();
-            let right_ok = i + n.len() == h.len() || !h[i + n.len()].is_ascii_alphanumeric();
+            let left_ok = i == 0 || (!h[i - 1].is_ascii_alphanumeric() && h[i - 1] != b'_');
+            let right_ok =
+                i + n.len() == h.len() || (!h[i + n.len()].is_ascii_alphanumeric() && h[i + n.len()] != b'_');
             if left_ok && right_ok {
                 count += 1;
                 i += n.len();
@@ -197,9 +201,35 @@ pub fn scan_rationale_str(input: &str) -> String {
     )
 }
 
+pub fn run_stdio_worker<R: BufRead, W: Write>(mut reader: R, mut writer: W) -> io::Result<()> {
+    let mut header = String::new();
+    loop {
+        header.clear();
+        let n = reader.read_line(&mut header)?;
+        if n == 0 {
+            return Ok(());
+        }
+        let byte_len: usize = header
+            .trim()
+            .parse()
+            .map_err(|err| io::Error::new(io::ErrorKind::InvalidData, err))?;
+        let mut buf = vec![0u8; byte_len];
+        reader.read_exact(&mut buf)?;
+        let out = match str::from_utf8(&buf) {
+            Ok(text) => scan_rationale_str(text),
+            Err(_) => String::from("{\"error\":\"invalid_utf8\"}"),
+        };
+        let resp_header = format!("{}\n", out.len());
+        writer.write_all(resp_header.as_bytes())?;
+        writer.write_all(out.as_bytes())?;
+        writer.flush()?;
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::Cursor;
 
     #[test]
     fn ignores_todo_inside_inline_code_and_fences() {
@@ -219,5 +249,24 @@ mod tests {
         assert_eq!(m.one_way_door_hits, 1);
         assert_eq!(m.kill_criteria_hits, 1);
         assert_eq!(m.sycophancy_hits, 1);
+    }
+
+    #[test]
+    fn snake_case_tokens_do_not_trigger_word_hits() {
+        let doc = "Use just_once and todo_list helpers without false positives.";
+        let m = analyze_metrics(doc);
+        assert_eq!(m.weasel_hits, 0);
+        assert_eq!(m.todo_tbd_hits, 0);
+    }
+
+    #[test]
+    fn stdio_worker_roundtrip() {
+        let sample = "## Decision 1: Test\nRollback if p99 > 50 ms.\n";
+        let framed = format!("{}\n{}", sample.len(), sample);
+        let mut out = Vec::new();
+        run_stdio_worker(Cursor::new(framed.as_bytes()), &mut out).unwrap();
+        let reply = String::from_utf8(out).unwrap();
+        assert!(reply.contains("\"backend\":\"rust\""));
+        assert!(reply.contains("\"kill_criteria_hits\":1"));
     }
 }

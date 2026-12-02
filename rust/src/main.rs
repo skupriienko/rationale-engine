@@ -6,8 +6,23 @@ use std::io::{self, Read};
 use std::process;
 
 fn main() {
-    let input = match env::args().nth(1) {
-        Some(path) => match fs::read_to_string(&path) {
+    let args: Vec<String> = env::args().skip(1).collect();
+    if args.iter().any(|a| a == "--version" || a == "-V") {
+        println!("rationale-rs {}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
+    if args.iter().any(|a| a == "--worker") {
+        let stdin = io::stdin();
+        let stdout = io::stdout();
+        if let Err(err) = rationale_rs::run_stdio_worker(stdin.lock(), stdout.lock()) {
+            eprintln!("rationale-rs worker error: {}", err);
+            process::exit(1);
+        }
+        return;
+    }
+
+    let input = match args.first() {
+        Some(path) => match fs::read_to_string(path) {
             Ok(content) => content,
             Err(err) => {
                 eprintln!("rationale-rs: failed to read '{}': {}", path, err);

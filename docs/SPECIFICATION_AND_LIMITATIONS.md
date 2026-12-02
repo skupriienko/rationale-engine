@@ -1,6 +1,6 @@
-# Specification and Fundamental Limitations (`rationale-engine v1.0.0`)
+# Specification and Fundamental Limitations (`rationale-engine v2.0.0`)
 
-**Scope:** Normative specification for the 5-layer General-to-Specific standard, 6 domain profiles, block-aware multi-decision parser, 36 epistemic rules, MCDA sensitivity evaluator, 4 export formats, 7-Law FSM, 6-stage pipeline, and 11-tool JSON-RPC 2.0 MCP server.
+**Scope:** Normative specification for the 5-layer General-to-Specific standard, 6 domain profiles, block-aware multi-decision parser, 42 epistemic rules, MCDA sensitivity evaluator, 7 export formats, 7-Law FSM, 6-stage pipeline, and 12-tool JSON-RPC 2.0 MCP server.
 
 ---
 
@@ -20,9 +20,9 @@ Built-in profiles: `generic`, `software-engineering`, `product-business`, `ai-ml
 
 ---
 
-## 2. 36 Epistemic Rules & Scoring (`epistemic_rules.py`, `auditor.py`)
+## 2. 42 Epistemic Rules & Scoring (`epistemic_rules.py`, `auditor.py`)
 
-Rules span 6 families (`RAT-001`..`RAT-036`): `order_integrity`, `axiomatic_grounding`, `premortem_asymmetry`, `tradeoff_and_door`, `concrete_binding`, and `falsifiability_and_kill`.
+Rules span 7 families (`RAT-001`..`RAT-042`): `order_integrity`, `axiomatic_grounding`, `premortem_asymmetry`, `tradeoff_and_door`, `concrete_binding`, `falsifiability_and_kill`, and `ai_sycophancy_and_ml_rigor`.
 
 - Score starts at `20.0 * len(present_layers)` (100.0 when all 5 layers are present with zero violations).
 - Subtracts `10.0` per order inversion, `8.0` per shallow warning or critical/high finding, and `4.0` per medium finding.
@@ -33,14 +33,14 @@ Rules span 6 families (`RAT-001`..`RAT-036`): `order_integrity`, `axiomatic_grou
 ## 3. MCDA Sensitivity & Export Formats (`mcda.py`, `formats.py`)
 
 - `evaluate_tradeoff_matrix(options, weights, perturbation=0.15)` computes normalized weighted scores minus `complexity * 0.10` (*Via Negativa* penalty), then perturbs each criterion by `+15%` and `-15%` to detect fragile winner flips.
-- `export_rationale()` emits `5-layer`, `madr` (MADR 4.0), `github-pr`, or `executive-memo`.
+- `export_rationale()` emits `5-layer`, `madr` (MADR 4.0), `github-pr`, `executive-memo`, `y-statement`, `ml-design-doc`, or `agent-handoff`.
 
 ---
 
-## 4. 7-Law FSM & 11-Tool MCP Server (`fsm.py`, `mcp_server.py`)
+## 4. 7-Law FSM & 12-Tool MCP Server (`fsm.py`, `mcp_server.py`)
 
 - `audit_rationale_fsm()` checks `LAW_01_AXIOMATIC_ANCHOR` through `LAW_07_WIRE_BOUNDARY_GUARD`. `fuzz_rationale_fsm(trials=128, seed=42)` verifies zero deadlocks.
-- MCP tools: `rationale_template`, `rationale_verify`, `rationale_chain`, `rationale_fsm`, `rationale_mcda`, `rationale_export`, `rationale_rules`, `rationale_svg`, `rationale_profiles`, `rationale_register_profile`, `rationale_benchmark`.
+- MCP tools: `rationale_advise`, `rationale_template`, `rationale_verify`, `rationale_chain`, `rationale_fsm`, `rationale_mcda`, `rationale_export`, `rationale_rules`, `rationale_svg`, `rationale_profiles`, `rationale_register_profile`, `rationale_benchmark`.
 
 ---
 
