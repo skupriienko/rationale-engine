@@ -1,5 +1,6 @@
 # rationale-engine
 
+[![Version: 2.0.2](https://img.shields.io/badge/version-2.0.2-blue.svg)](CHANGELOG.md)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![Rust: 2021 (Pure Safe)](https://img.shields.io/badge/rust-safe%20%2B%200%20unsafe-orange.svg)](rust/Cargo.toml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
@@ -8,9 +9,9 @@
 
 **Stop merging unexplained diffs, sycophantic AI plans, and wishful strategy memos. Verify 5-layer first-principles rationale, pre-mortem failure modes, and falsifiable kill criteria in `< 80 µs` with zero dependencies.**
 
-Architecture docs rot into changelog lists (`"Switched to Redis"`), while RLHF models flatter weak proposals and bury irreversible bets. **`rationale-engine` (`v2.0.0`)** pairs a zero-dependency **Pure Safe Rust (`#![forbid(unsafe_code)]`) UTF-8 scanner** with a **block-aware multi-decision parser**, **6 domain profiles** (`generic`, `software-engineering`, `ai-ml-systems`, `product-business`, `security-governance`, `scientific-research`), **42 epistemic rules** (including anti-sycophancy & ML baseline gates), **MCDA +/-15% sensitivity**, **7 export formats**, an **8-audience rigor advisor**, and a **12-tool Stdio MCP server** — with **0 runtime dependencies**.
+Architecture docs rot into changelog lists (`"Switched to Redis"`), while RLHF models flatter weak proposals and bury irreversible bets. **`rationale-engine` (`v2.0.2`)** pairs a zero-dependency **Pure Safe Rust (`#![forbid(unsafe_code)]`) UTF-8 scanner** with a **block-aware multi-decision parser**, **6 domain profiles** (`generic`, `software-engineering`, `ai-ml-systems`, `product-business`, `security-governance`, `scientific-research`), **42 epistemic rules** (including anti-sycophancy & ML baseline gates), **MCDA +/-15% sensitivity**, **7 export formats**, an **8-audience rigor advisor**, and a **12-tool Stdio MCP server** — with **0 runtime dependencies**.
 
-**[Try Live in Browser](https://skupriienko.github.io/#tab-rationale)** · **[AI & Benchmark Guide](docs/AI_AGENTIC_USAGE_AND_BENCHMARK.md)** · **[MCP Server Setup](#mcp-server-setup)** · **[Architecture](docs/ARCHITECTURE_AND_RATIONALE.md)** · **[Formal Specification](docs/SPECIFICATION_AND_LIMITATIONS.md)**
+**[Try Live in Browser](https://skupriienko.github.io/#tab-rationale)** · **[AI & Benchmark Guide](docs/AI_AGENTIC_USAGE_AND_BENCHMARK.md)** · **[MCP Server Setup](#mcp-server-setup)** · **[Spec](docs/spec.md)** · **[Architecture](docs/ARCHITECTURE_AND_RATIONALE.md)** · **[Formal Specification](docs/SPECIFICATION_AND_LIMITATIONS.md)**
 
 ---
 
@@ -49,7 +50,9 @@ Additional built-in profiles: `product-business`, `ai-ml-systems`, `security-gov
 
 ---
 
-## Architecture (`v2.0.0`)
+## Technical Architecture & Specialist Reference
+
+`rationale-engine` (`v2.0.2`) pairs a pure-safe-Rust UTF-8 scanner (`rationale-rs`) with a block-AST parser, 42 epistemic rules, +/-15% MCDA sensitivity, and a 12-tool MCP server (`src/rationale_engine/`).
 
 ```mermaid
 flowchart TD
@@ -173,12 +176,18 @@ ruff check src tests examples && mypy --strict src/rationale_engine && pytest -W
 
 ---
 
-## Scope & When NOT to Use
+## When NOT to Use
 
 - **Best Fit:** Architecture Decision Records (ADRs), RFCs, migrations, security hardening, executive strategy memos, product bets, and research protocols.
 - **Do NOT Use On:** Machine wire formats (`JSON-RPC`, `Protobuf`, `SQL DDL`), trivial typo fixes, or routine formatting commits.
 
-See [docs/ARCHITECTURE_AND_RATIONALE.md](docs/ARCHITECTURE_AND_RATIONALE.md), [docs/USAGE_AND_EXAMPLES.md](docs/USAGE_AND_EXAMPLES.md), and [docs/SPECIFICATION_AND_LIMITATIONS.md](docs/SPECIFICATION_AND_LIMITATIONS.md) for formal specifications.
+See [docs/spec.md](docs/spec.md), [docs/ARCHITECTURE_AND_RATIONALE.md](docs/ARCHITECTURE_AND_RATIONALE.md), [docs/USAGE_AND_EXAMPLES.md](docs/USAGE_AND_EXAMPLES.md), and [docs/SPECIFICATION_AND_LIMITATIONS.md](docs/SPECIFICATION_AND_LIMITATIONS.md) for formal specifications.
+
+---
+
+## Maintainer
+
+Serhii Kupriienko (@skupriienko) — https://github.com/skupriienko · https://skupriienko.github.io/
 
 ---
 

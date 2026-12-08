@@ -2,6 +2,13 @@
 
 All notable changes to `rationale-engine` are documented here.
 
+## [2.0.2] - 2026-12-08
+
+### Added & Fixed
+- **Concise Technical Specification (`docs/spec.md`):** Added `docs/spec.md` covering the 5-layer domain profiles, 42 epistemic rules, MCDA `+/-15%` sensitivity, pure-safe-Rust worker, and 12-tool MCP server.
+- **Worker, Profile & SVG Hardening (`rust_core/worker.py`, `profiles.py`, `mcp_server.py`, `svg.py`):** Hardened Rust worker lifecycle, domain profile parity, MCP error handling, and SVG scorecard output.
+- **Documentation & Metadata:** Updated `README.md` with `v2.0.2` badge, `## Technical Architecture & Specialist Reference`, `## When NOT to Use`, `## Maintainer`, and pain-first `pyproject.toml` description.
+
 ## [2.0.0] - 2026-12-01
 
 ### Added

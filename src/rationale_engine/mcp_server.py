@@ -17,7 +17,8 @@ from rationale_engine.profiles import list_domain_profiles, register_domain_prof
 from rationale_engine.rust_bridge import benchmark_backends
 from rationale_engine.svg import render_rationale_svg
 
-SUPPORTED_PROTOCOL_VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
+SUPPORTED_PROTOCOL_VERSIONS = ("2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
+MAX_STDIN_LINE_BYTES = 4_194_304
 
 MCP_TOOLS: tuple[dict[str, Any], ...] = (
     {
@@ -272,7 +273,7 @@ def handle_jsonrpc_request(req: dict[str, Any]) -> dict[str, Any] | None:
             "result": {
                 "protocolVersion": chosen,
                 "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": {"name": "rationale-engine", "version": "2.0.0"},
+                "serverInfo": {"name": "rationale-engine", "version": "2.0.1"},
             },
         }
     if method == "tools/list":
@@ -308,7 +309,31 @@ def handle_jsonrpc_request(req: dict[str, Any]) -> dict[str, Any] | None:
 
 def serve_mcp_stdio() -> None:
     """Run newline-delimited JSON-RPC 2.0 MCP server over stdin/stdout."""
-    for raw_line in sys.stdin:
+    read_limit = MAX_STDIN_LINE_BYTES + 2
+    while True:
+        raw_line = sys.stdin.readline(read_limit)
+        if not raw_line:
+            break
+        oversized = len(raw_line) == read_limit and not raw_line.endswith("\n")
+        if oversized:
+            while True:
+                tail = sys.stdin.readline(read_limit)
+                if not tail or tail.endswith("\n"):
+                    break
+        elif len(raw_line.rstrip("\r\n").encode("utf-8")) > MAX_STDIN_LINE_BYTES:
+            oversized = True
+        if oversized:
+            err = {
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {
+                    "code": -32600,
+                    "message": f"Request line exceeds maximum length of {MAX_STDIN_LINE_BYTES} bytes",
+                },
+            }
+            sys.stdout.write(json.dumps(err) + "\n")
+            sys.stdout.flush()
+            continue
         line = raw_line.strip()
         if not line:
             continue

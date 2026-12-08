@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from dataclasses import dataclass
 from typing import Any
 
@@ -374,7 +375,8 @@ _BUILTIN_PROFILES: dict[str, DomainProfile] = {
     ),
 }
 
-_CUSTOM_PROFILES: dict[str, DomainProfile] = {}
+MAX_CUSTOM_PROFILES = 256
+_CUSTOM_PROFILES: OrderedDict[str, DomainProfile] = OrderedDict()
 
 _PROFILE_ALIASES: dict[str, str] = {
     "general": "generic",
@@ -435,7 +437,13 @@ def register_domain_profile(
         default_door_type=default_door_type,
         evidence_markers=tuple(m.strip().lower() for m in evidence_markers if m.strip()),
     )
-    _CUSTOM_PROFILES[clean_slug] = profile
+    if clean_slug in _CUSTOM_PROFILES:
+        _CUSTOM_PROFILES[clean_slug] = profile
+        _CUSTOM_PROFILES.move_to_end(clean_slug)
+    else:
+        while len(_CUSTOM_PROFILES) >= MAX_CUSTOM_PROFILES:
+            _CUSTOM_PROFILES.popitem(last=False)
+        _CUSTOM_PROFILES[clean_slug] = profile
     return profile
 
 
@@ -444,6 +452,7 @@ def get_domain_profile(slug: str) -> DomainProfile:
     norm = slug.strip().lower().replace("_", "-")
     norm = _PROFILE_ALIASES.get(norm, norm)
     if norm in _CUSTOM_PROFILES:
+        _CUSTOM_PROFILES.move_to_end(norm)
         return _CUSTOM_PROFILES[norm]
     if norm in _BUILTIN_PROFILES:
         return _BUILTIN_PROFILES[norm]

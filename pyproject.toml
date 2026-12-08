@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rationale-engine"
-version = "2.0.0"
-description = "Zero-dependency Python + Pure Safe Rust First-Principles 5-Layer Proposal Rationale, Pre-Mortem, MCDA Sensitivity, 7-Law FSM & 12-Tool MCP Engine"
+version = "2.0.2"
+description = "Catches unexplained architecture diffs, sycophantic AI plans, and fragile trade-offs via 5-layer first-principles verification, +/-15% MCDA sensitivity, a pure-safe-Rust UTF-8 scanner, and a 12-tool MCP server."
 readme = "README.md"
 authors = [
   { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }

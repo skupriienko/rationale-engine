@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
+import io
 import json
+import sys
+from collections import OrderedDict
+
+import pytest
 
 from rationale_engine import (
     advise_rationale_usage,
@@ -14,8 +19,15 @@ from rationale_engine import (
     register_domain_profile,
     verify_rationale,
 )
+from rationale_engine import profiles as profiles_mod
 from rationale_engine.cli import main as cli_main
-from rationale_engine.mcp_server import MCP_TOOLS, handle_jsonrpc_request
+from rationale_engine.mcp_server import (
+    MAX_STDIN_LINE_BYTES,
+    MCP_TOOLS,
+    SUPPORTED_PROTOCOL_VERSIONS,
+    handle_jsonrpc_request,
+    serve_mcp_stdio,
+)
 from rationale_engine.rust_bridge import analyze_rationale_python, analyze_rationale_rust
 
 
@@ -172,3 +184,81 @@ def test_cli_and_12_mcp_tools(capsys: object) -> None:
     )
     assert adv_resp is not None
     assert adv_resp["result"]["isError"] is False
+
+
+def test_custom_profiles_lru_eviction() -> None:
+    assert isinstance(profiles_mod._CUSTOM_PROFILES, OrderedDict)
+    assert profiles_mod.MAX_CUSTOM_PROFILES == 256
+    snapshot = list(profiles_mod._CUSTOM_PROFILES.items())
+    profiles_mod._CUSTOM_PROFILES.clear()
+    titles = ("L1", "L2", "L3", "L4", "L5")
+    try:
+        for idx in range(profiles_mod.MAX_CUSTOM_PROFILES):
+            register_domain_profile(
+                f"custom-{idx}",
+                name=f"Custom {idx}",
+                description="LRU test profile",
+                layer_titles=titles,
+            )
+        assert len(profiles_mod._CUSTOM_PROFILES) == 256
+
+        # Touch custom-0 so custom-1 becomes the least-recently-used entry.
+        assert get_domain_profile("custom-0").slug == "custom-0"
+
+        register_domain_profile(
+            "custom-256",
+            name="Custom 256",
+            description="Overflow LRU test profile",
+            layer_titles=titles,
+        )
+        assert len(profiles_mod._CUSTOM_PROFILES) == 256
+        assert "custom-0" in profiles_mod._CUSTOM_PROFILES
+        assert "custom-256" in profiles_mod._CUSTOM_PROFILES
+        assert "custom-1" not in profiles_mod._CUSTOM_PROFILES
+        with pytest.raises(KeyError):
+            get_domain_profile("custom-1")
+
+        # Updating an existing key at capacity does not evict another entry.
+        register_domain_profile(
+            "custom-2",
+            name="Custom 2 Updated",
+            description="Updated in-place",
+            layer_titles=titles,
+        )
+        assert len(profiles_mod._CUSTOM_PROFILES) == 256
+        assert get_domain_profile("custom-2").name == "Custom 2 Updated"
+    finally:
+        profiles_mod._CUSTOM_PROFILES.clear()
+        for k, v in snapshot:
+            profiles_mod._CUSTOM_PROFILES[k] = v
+
+
+def test_mcp_2026_protocol_and_stdin_line_guard(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert "2026-07-28" in SUPPORTED_PROTOCOL_VERSIONS
+    init = handle_jsonrpc_request(
+        {"jsonrpc": "2.0", "id": 10, "method": "initialize", "params": {"protocolVersion": "2026-07-28"}}
+    )
+    assert init is not None
+    assert init["result"]["protocolVersion"] == "2026-07-28"
+
+    assert MAX_STDIN_LINE_BYTES == 4_194_304
+    ping_line = json.dumps({"jsonrpc": "2.0", "id": 11, "method": "ping"})
+    exact_limit_line = (" " * (MAX_STDIN_LINE_BYTES - len(ping_line))) + ping_line
+    oversized_ascii = "x" * (MAX_STDIN_LINE_BYTES + 1)
+    # 1,100,000 4-byte UTF-8 chars = 4,400,000 bytes (> 4,194,304) despite < 4,194,304 chars.
+    oversized_utf8 = "\U0001f600" * 1_100_000
+    after_line = json.dumps({"jsonrpc": "2.0", "id": 12, "method": "ping"})
+
+    stdin_buf = io.StringIO(f"{exact_limit_line}\n{oversized_ascii}\n{oversized_utf8}\n{after_line}\n")
+    stdout_buf = io.StringIO()
+    monkeypatch.setattr(sys, "stdin", stdin_buf)
+    monkeypatch.setattr(sys, "stdout", stdout_buf)
+
+    serve_mcp_stdio()
+
+    lines = [json.loads(line) for line in stdout_buf.getvalue().splitlines() if line.strip()]
+    assert len(lines) == 4
+    assert lines[0] == {"jsonrpc": "2.0", "id": 11, "result": {}}
+    assert lines[1]["error"]["code"] == -32600
+    assert lines[2]["error"]["code"] == -32600
+    assert lines[3] == {"jsonrpc": "2.0", "id": 12, "result": {}}
