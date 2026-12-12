@@ -23,7 +23,7 @@ def test_scanner_fuzz_corpus() -> None:
 
 @pytest.mark.fuzz_long
 def test_atheris_entrypoint_importable() -> None:
-    import atheris  # noqa: F401
+    pytest.importorskip("atheris")
 
     def _one_input(data: bytes) -> None:
         analyze_rationale_fast(data.decode("utf-8", errors="ignore"), prefer_rust=False)
