@@ -25,7 +25,7 @@ from rationale_engine.profiles import (
 from rationale_engine.rust_bridge import analyze_rationale_fast, benchmark_backends
 from rationale_engine.svg import render_rationale_svg
 
-__version__ = "2.0.2"
+__version__ = "2.0.3"
 
 __all__ = [
     "AI_WORKFLOW_STAGES",
