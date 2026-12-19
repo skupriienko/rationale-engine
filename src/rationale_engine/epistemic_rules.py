@@ -23,7 +23,9 @@ _ALT_MARKERS_RE = re.compile(
     r"\b(?:alternative|rejected|versus|vs\.?|option\s+[a-z1-9]|via negativa|do nothing|status quo|альтернатив)\b",
     re.IGNORECASE,
 )
-_DOOR_RE = re.compile(r"\b(?:one-way door|two-way door|one way door|two way door|irreversible|reversible)\b", re.IGNORECASE)
+_DOOR_RE = re.compile(
+    r"\b(?:one-way door|two-way door|one way door|two way door|irreversible|reversible)\b", re.IGNORECASE
+)
 _KILL_RE = re.compile(
     r"\b(?:kill criteria|rollback|revert|abort trigger|stop-loss|circuit breaker|критерії зупинки|відкат)\b",
     re.IGNORECASE,
@@ -35,8 +37,12 @@ _SYCOPHANCY_RE = re.compile(
 _ML_COMPLEX_RE = re.compile(r"\b(?:llm|rag|fine-tun|transformer|multi-agent)\b", re.IGNORECASE)
 _ML_BASELINE_RE = re.compile(r"\b(?:baseline|heuristic|deterministic|rule-based|lexical|bm25|tfidf)\b", re.IGNORECASE)
 _ML_EVAL_RE = re.compile(r"\b(?:eval|drift|slice|disaggregated|fallback|latency|p99)\b", re.IGNORECASE)
-_OWNER_RE = re.compile(r"\b(?:owner|director|lead|vp|manager|engineer|dri|single-threaded|відповідальн)\b", re.IGNORECASE)
-_NUMERIC_THRESHOLD_RE = re.compile(r"(?:\d+(?:\.\d+)?\s*(?:%|ms|s|sec|days|hours|mb|gb|\$|x)|<\s*\d+|>\s*\d+)", re.IGNORECASE)
+_OWNER_RE = re.compile(
+    r"\b(?:owner|director|lead|vp|manager|engineer|dri|single-threaded|відповідальн)\b", re.IGNORECASE
+)
+_NUMERIC_THRESHOLD_RE = re.compile(
+    r"(?:\d+(?:\.\d+)?\s*(?:%|ms|s|sec|days|hours|mb|gb|\$|x)|<\s*\d+|>\s*\d+)", re.IGNORECASE
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,54 +87,302 @@ class RuleFinding:
 
 EPISTEMIC_RULE_CATALOG: tuple[EpistemicRule, ...] = (
     # Family 1: order_integrity
-    EpistemicRule("RAT-001", "order_integrity", "Non-Empty Document", "critical", "Document must contain substantive prose."),
-    EpistemicRule("RAT-002", "order_integrity", "All 5 Layers Present", "high", "Each decision block must include all 5 General-to-Specific layers."),
-    EpistemicRule("RAT-003", "order_integrity", "Strict General-to-Specific Order", "high", "Layers must appear monotonically from Layer 1 to Layer 5."),
-    EpistemicRule("RAT-004", "order_integrity", "No Duplicate Layer Headings", "medium", "Each layer should appear once per decision block."),
-    EpistemicRule("RAT-005", "order_integrity", "Minimum Total Substantive Body", "medium", "Proposal rationale body must have >= 120 non-heading chars."),
-    EpistemicRule("RAT-006", "order_integrity", "Per-Layer Substantive Depth", "medium", "Every matched layer must contain >= 15 chars of explanation."),
+    EpistemicRule(
+        "RAT-001", "order_integrity", "Non-Empty Document", "critical", "Document must contain substantive prose."
+    ),
+    EpistemicRule(
+        "RAT-002",
+        "order_integrity",
+        "All 5 Layers Present",
+        "high",
+        "Each decision block must include all 5 General-to-Specific layers.",
+    ),
+    EpistemicRule(
+        "RAT-003",
+        "order_integrity",
+        "Strict General-to-Specific Order",
+        "high",
+        "Layers must appear monotonically from Layer 1 to Layer 5.",
+    ),
+    EpistemicRule(
+        "RAT-004",
+        "order_integrity",
+        "No Duplicate Layer Headings",
+        "medium",
+        "Each layer should appear once per decision block.",
+    ),
+    EpistemicRule(
+        "RAT-005",
+        "order_integrity",
+        "Minimum Total Substantive Body",
+        "medium",
+        "Proposal rationale body must have >= 120 non-heading chars.",
+    ),
+    EpistemicRule(
+        "RAT-006",
+        "order_integrity",
+        "Per-Layer Substantive Depth",
+        "medium",
+        "Every matched layer must contain >= 15 chars of explanation.",
+    ),
     # Family 2: axiomatic_grounding
-    EpistemicRule("RAT-007", "axiomatic_grounding", "Explicit First-Principles Anchor", "high", "Layer 1 must state underlying domain laws or CS/OS invariants."),
-    EpistemicRule("RAT-008", "axiomatic_grounding", "Zero Changelog-Only Opening", "medium", "Avoid opening Layer 1 with 'switched to X' without invariants."),
-    EpistemicRule("RAT-009", "axiomatic_grounding", "Code-Fence & Inline Isolation", "low", "Verify invariants are stated in prose, not buried only in code."),
-    EpistemicRule("RAT-010", "axiomatic_grounding", "Constraint Quantification", "low", "Prefer quantified bounds (latency, memory, budget, limits)."),
-    EpistemicRule("RAT-011", "axiomatic_grounding", "No Hand-Waving Weasels in L1", "medium", "Replace 'obviously'/'everyone knows' with explicit axioms."),
-    EpistemicRule("RAT-012", "axiomatic_grounding", "Domain Profile Alignment", "low", "Layer 1 matches the active domain profile."),
+    EpistemicRule(
+        "RAT-007",
+        "axiomatic_grounding",
+        "Explicit First-Principles Anchor",
+        "high",
+        "Layer 1 must state underlying domain laws or CS/OS invariants.",
+    ),
+    EpistemicRule(
+        "RAT-008",
+        "axiomatic_grounding",
+        "Zero Changelog-Only Opening",
+        "medium",
+        "Avoid opening Layer 1 with 'switched to X' without invariants.",
+    ),
+    EpistemicRule(
+        "RAT-009",
+        "axiomatic_grounding",
+        "Code-Fence & Inline Isolation",
+        "low",
+        "Verify invariants are stated in prose, not buried only in code.",
+    ),
+    EpistemicRule(
+        "RAT-010",
+        "axiomatic_grounding",
+        "Constraint Quantification",
+        "low",
+        "Prefer quantified bounds (latency, memory, budget, limits).",
+    ),
+    EpistemicRule(
+        "RAT-011",
+        "axiomatic_grounding",
+        "No Hand-Waving Weasels in L1",
+        "medium",
+        "Replace 'obviously'/'everyone knows' with explicit axioms.",
+    ),
+    EpistemicRule(
+        "RAT-012",
+        "axiomatic_grounding",
+        "Domain Profile Alignment",
+        "low",
+        "Layer 1 matches the active domain profile.",
+    ),
     # Family 3: premortem_asymmetry
-    EpistemicRule("RAT-013", "premortem_asymmetry", "Explicit Failure Model", "high", "Layer 2 must explain what breaks when Layer 1 is violated."),
-    EpistemicRule("RAT-014", "premortem_asymmetry", "SE Threat / CWE Grounding", "medium", "Software engineering Layer 2 should cite CWE, race, or OOM failure modes."),
-    EpistemicRule("RAT-015", "premortem_asymmetry", "Generic Pre-Mortem Asymmetry", "medium", "Generic Layer 2 should identify tail risk or second-order failure."),
-    EpistemicRule("RAT-016", "premortem_asymmetry", "Quantified Failure Impact", "low", "State concrete failure scenario or blast radius."),
-    EpistemicRule("RAT-017", "premortem_asymmetry", "Zero Silent Degradation Blindness", "low", "Account for silent errors, truncation, or unobserved drift."),
-    EpistemicRule("RAT-018", "premortem_asymmetry", "No Placeholder Risk Stubs", "high", "Reject unresolved TODO/TBD/FIXME outside code spans."),
+    EpistemicRule(
+        "RAT-013",
+        "premortem_asymmetry",
+        "Explicit Failure Model",
+        "high",
+        "Layer 2 must explain what breaks when Layer 1 is violated.",
+    ),
+    EpistemicRule(
+        "RAT-014",
+        "premortem_asymmetry",
+        "SE Threat / CWE Grounding",
+        "medium",
+        "Software engineering Layer 2 should cite CWE, race, or OOM failure modes.",
+    ),
+    EpistemicRule(
+        "RAT-015",
+        "premortem_asymmetry",
+        "Generic Pre-Mortem Asymmetry",
+        "medium",
+        "Generic Layer 2 should identify tail risk or second-order failure.",
+    ),
+    EpistemicRule(
+        "RAT-016",
+        "premortem_asymmetry",
+        "Quantified Failure Impact",
+        "low",
+        "State concrete failure scenario or blast radius.",
+    ),
+    EpistemicRule(
+        "RAT-017",
+        "premortem_asymmetry",
+        "Zero Silent Degradation Blindness",
+        "low",
+        "Account for silent errors, truncation, or unobserved drift.",
+    ),
+    EpistemicRule(
+        "RAT-018",
+        "premortem_asymmetry",
+        "No Placeholder Risk Stubs",
+        "high",
+        "Reject unresolved TODO/TBD/FIXME outside code spans.",
+    ),
     # Family 4: tradeoff_and_door
-    EpistemicRule("RAT-019", "tradeoff_and_door", "At Least Two Alternatives Compared", "medium", "Layer 3 should contrast >= 2 realistic alternatives."),
-    EpistemicRule("RAT-020", "tradeoff_and_door", "Via Negativa Simplicity Check", "low", "Consider subtracting or reusing before adding complexity."),
-    EpistemicRule("RAT-021", "tradeoff_and_door", "Reversibility Door Classification", "medium", "Explicitly classify One-Way vs Two-Way Door for irreversible bets."),
-    EpistemicRule("RAT-022", "tradeoff_and_door", "SemVer Compatibility Contract", "medium", "Software engineering Layer 3 should address N.x vs v(N+1) compatibility."),
-    EpistemicRule("RAT-023", "tradeoff_and_door", "No Weasel Justification", "medium", "Avoid 'best practice' or 'simply' as sole justification."),
-    EpistemicRule("RAT-024", "tradeoff_and_door", "Multi-Criteria Balance", "low", "Evaluate safety, latency/cost, and operational simplicity."),
+    EpistemicRule(
+        "RAT-019",
+        "tradeoff_and_door",
+        "At Least Two Alternatives Compared",
+        "medium",
+        "Layer 3 should contrast >= 2 realistic alternatives.",
+    ),
+    EpistemicRule(
+        "RAT-020",
+        "tradeoff_and_door",
+        "Via Negativa Simplicity Check",
+        "low",
+        "Consider subtracting or reusing before adding complexity.",
+    ),
+    EpistemicRule(
+        "RAT-021",
+        "tradeoff_and_door",
+        "Reversibility Door Classification",
+        "medium",
+        "Explicitly classify One-Way vs Two-Way Door for irreversible bets.",
+    ),
+    EpistemicRule(
+        "RAT-022",
+        "tradeoff_and_door",
+        "SemVer Compatibility Contract",
+        "medium",
+        "Software engineering Layer 3 should address N.x vs v(N+1) compatibility.",
+    ),
+    EpistemicRule(
+        "RAT-023",
+        "tradeoff_and_door",
+        "No Weasel Justification",
+        "medium",
+        "Avoid 'best practice' or 'simply' as sole justification.",
+    ),
+    EpistemicRule(
+        "RAT-024",
+        "tradeoff_and_door",
+        "Multi-Criteria Balance",
+        "low",
+        "Evaluate safety, latency/cost, and operational simplicity.",
+    ),
     # Family 5: concrete_binding
-    EpistemicRule("RAT-025", "concrete_binding", "Concrete Mechanism Binding", "high", "Layer 4 must bind to concrete runtime symbols or operational owners."),
-    EpistemicRule("RAT-026", "concrete_binding", "Runtime & Stdlib Specificity", "low", "Software engineering Layer 4 names syscalls, flags, or API symbols."),
-    EpistemicRule("RAT-027", "concrete_binding", "Generic Owner & SLA Binding", "low", "Generic Layer 4 names owners, budgets, or operational cadence."),
-    EpistemicRule("RAT-028", "concrete_binding", "No Abstract Vaporware", "medium", "Layer 4 must not rely purely on vague future intentions."),
-    EpistemicRule("RAT-029", "concrete_binding", "Deterministic Verification Hook", "low", "State automated gates, tests, or audit cadence."),
-    EpistemicRule("RAT-030", "concrete_binding", "Zero Hidden Side-Effects", "low", "Document state mutations and cleanup guarantees."),
+    EpistemicRule(
+        "RAT-025",
+        "concrete_binding",
+        "Concrete Mechanism Binding",
+        "high",
+        "Layer 4 must bind to concrete runtime symbols or operational owners.",
+    ),
+    EpistemicRule(
+        "RAT-026",
+        "concrete_binding",
+        "Runtime & Stdlib Specificity",
+        "low",
+        "Software engineering Layer 4 names syscalls, flags, or API symbols.",
+    ),
+    EpistemicRule(
+        "RAT-027",
+        "concrete_binding",
+        "Generic Owner & SLA Binding",
+        "low",
+        "Generic Layer 4 names owners, budgets, or operational cadence.",
+    ),
+    EpistemicRule(
+        "RAT-028",
+        "concrete_binding",
+        "No Abstract Vaporware",
+        "medium",
+        "Layer 4 must not rely purely on vague future intentions.",
+    ),
+    EpistemicRule(
+        "RAT-029",
+        "concrete_binding",
+        "Deterministic Verification Hook",
+        "low",
+        "State automated gates, tests, or audit cadence.",
+    ),
+    EpistemicRule(
+        "RAT-030",
+        "concrete_binding",
+        "Zero Hidden Side-Effects",
+        "low",
+        "Document state mutations and cleanup guarantees.",
+    ),
     # Family 6: falsifiability_and_kill
-    EpistemicRule("RAT-031", "falsifiability_and_kill", "Boundary & Edge-Case Coverage", "high", "Layer 5 must document concrete edge cases or stress scenarios."),
-    EpistemicRule("RAT-032", "falsifiability_and_kill", "Mandatory Kill Criteria on One-Way Doors", "high", "One-Way Door or strict proposals require explicit kill/rollback triggers."),
-    EpistemicRule("RAT-033", "falsifiability_and_kill", "Zero Unresolved Placeholders", "high", "No TODO/TBD/FIXME outside inline code or fenced blocks."),
-    EpistemicRule("RAT-034", "falsifiability_and_kill", "Permanent Regression Gate", "low", "Specify tests, fuzzing, or KPI thresholds locking the decision."),
-    EpistemicRule("RAT-035", "falsifiability_and_kill", "Multi-Decision Completeness", "high", "Every Decision block in a multi-decision document must pass."),
-    EpistemicRule("RAT-036", "falsifiability_and_kill", "Non-Machine-Wire Boundary", "critical", "Never apply prose rationale rewriting to raw wire payloads."),
+    EpistemicRule(
+        "RAT-031",
+        "falsifiability_and_kill",
+        "Boundary & Edge-Case Coverage",
+        "high",
+        "Layer 5 must document concrete edge cases or stress scenarios.",
+    ),
+    EpistemicRule(
+        "RAT-032",
+        "falsifiability_and_kill",
+        "Mandatory Kill Criteria on One-Way Doors",
+        "high",
+        "One-Way Door or strict proposals require explicit kill/rollback triggers.",
+    ),
+    EpistemicRule(
+        "RAT-033",
+        "falsifiability_and_kill",
+        "Zero Unresolved Placeholders",
+        "high",
+        "No TODO/TBD/FIXME outside inline code or fenced blocks.",
+    ),
+    EpistemicRule(
+        "RAT-034",
+        "falsifiability_and_kill",
+        "Permanent Regression Gate",
+        "low",
+        "Specify tests, fuzzing, or KPI thresholds locking the decision.",
+    ),
+    EpistemicRule(
+        "RAT-035",
+        "falsifiability_and_kill",
+        "Multi-Decision Completeness",
+        "high",
+        "Every Decision block in a multi-decision document must pass.",
+    ),
+    EpistemicRule(
+        "RAT-036",
+        "falsifiability_and_kill",
+        "Non-Machine-Wire Boundary",
+        "critical",
+        "Never apply prose rationale rewriting to raw wire payloads.",
+    ),
     # Family 7: ai_sycophancy_and_ml_rigor
-    EpistemicRule("RAT-037", "ai_sycophancy_and_ml_rigor", "Zero RLHF Sycophancy & Hype", "medium", "Strip flattering or hype phrases ('great idea', 'seamless', 'future-proof', 'no downsides')."),
-    EpistemicRule("RAT-038", "ai_sycophancy_and_ml_rigor", "ML/LLM Simple Baseline Comparison", "medium", "AI/ML proposals using LLMs or RAG in Layer 3 should compare a simple deterministic baseline."),
-    EpistemicRule("RAT-039", "ai_sycophancy_and_ml_rigor", "ML Disaggregated Eval & Drift Gate", "low", "AI/ML Layer 5 should specify slice evals, drift alerts, or deterministic fallback."),
-    EpistemicRule("RAT-040", "ai_sycophancy_and_ml_rigor", "SPADE Single-Threaded Ownership", "low", "Generic/Product Layer 4 should name a single-threaded owner or role."),
-    EpistemicRule("RAT-041", "ai_sycophancy_and_ml_rigor", "No Solution-First Premature Commitment", "low", "Layer 1 should state invariant constraints rather than praising a vendor/tool."),
-    EpistemicRule("RAT-042", "ai_sycophancy_and_ml_rigor", "Quantified Kill Threshold on One-Way Doors", "medium", "One-Way Door Layer 5 kill criteria should include a concrete numeric threshold."),
+    EpistemicRule(
+        "RAT-037",
+        "ai_sycophancy_and_ml_rigor",
+        "Zero RLHF Sycophancy & Hype",
+        "medium",
+        "Strip flattering or hype phrases ('great idea', 'seamless', 'future-proof', 'no downsides').",
+    ),
+    EpistemicRule(
+        "RAT-038",
+        "ai_sycophancy_and_ml_rigor",
+        "ML/LLM Simple Baseline Comparison",
+        "medium",
+        "AI/ML proposals using LLMs or RAG in Layer 3 should compare a simple deterministic baseline.",
+    ),
+    EpistemicRule(
+        "RAT-039",
+        "ai_sycophancy_and_ml_rigor",
+        "ML Disaggregated Eval & Drift Gate",
+        "low",
+        "AI/ML Layer 5 should specify slice evals, drift alerts, or deterministic fallback.",
+    ),
+    EpistemicRule(
+        "RAT-040",
+        "ai_sycophancy_and_ml_rigor",
+        "SPADE Single-Threaded Ownership",
+        "low",
+        "Generic/Product Layer 4 should name a single-threaded owner or role.",
+    ),
+    EpistemicRule(
+        "RAT-041",
+        "ai_sycophancy_and_ml_rigor",
+        "No Solution-First Premature Commitment",
+        "low",
+        "Layer 1 should state invariant constraints rather than praising a vendor/tool.",
+    ),
+    EpistemicRule(
+        "RAT-042",
+        "ai_sycophancy_and_ml_rigor",
+        "Quantified Kill Threshold on One-Way Doors",
+        "medium",
+        "One-Way Door Layer 5 kill criteria should include a concrete numeric threshold.",
+    ),
 )
 
 
@@ -209,7 +463,9 @@ def evaluate_epistemic_rules(
             f"Proposal rationale body is too brief ({len(non_heading_body)} < 120 non-heading chars)."
         )
 
-    missing_list = [layer.title for layer in profile.layers if layer.title in all_missing and layer.title not in all_present]
+    missing_list = [
+        layer.title for layer in profile.layers if layer.title in all_missing and layer.title not in all_present
+    ]
     if len(parsed.decisions) > 1:
         # In multi-decision docs, any missing layer in any decision must still fail via findings & missing_list.
         missing_list = [layer.title for layer in profile.layers if layer.title in all_missing]
@@ -237,9 +493,7 @@ def _audit_single_decision(
         if match.body_chars < 15:
             msg = f"Decision {dec.index} ({dec.title}): Layer '{match.layer.title}' lacks substantive explanation."
             shallow_warnings.append(msg)
-            findings.append(
-                RuleFinding("RAT-006", "order_integrity", "medium", dec.index, msg)
-            )
+            findings.append(RuleFinding("RAT-006", "order_integrity", "medium", dec.index, msg))
 
     for layer in profile.layers:
         if layer.order not in seen_orders:

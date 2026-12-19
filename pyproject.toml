@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rationale-engine"
-version = "2.0.3"
+version = "2.0.4"
 description = "Catches unexplained architecture diffs, sycophantic AI plans, and fragile trade-offs via 5-layer first-principles verification, +/-15% MCDA sensitivity, a pure-safe-Rust UTF-8 scanner, and a 12-tool MCP server."
 readme = "README.md"
 authors = [
@@ -46,7 +46,8 @@ dependencies = []
 dev = [
   "pytest>=8.0.0",
   "ruff>=0.11.0",
-  "mypy>=1.14.0"
+  "mypy>=1.14.0",
+    "hypothesis>=6.100.0",
 ]
 
 [project.scripts]

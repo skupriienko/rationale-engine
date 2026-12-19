@@ -114,7 +114,13 @@ def verify_rationale(
         - len(medium_findings) * 4.0
     )
     # Cap penalty from missing_layers already reflected in present_layers < 5
-    if not missing_layers and not order_violations and not shallow_warnings and not blocking_findings and not medium_findings:
+    if (
+        not missing_layers
+        and not order_violations
+        and not shallow_warnings
+        and not blocking_findings
+        and not medium_findings
+    ):
         raw_score = 100.0
     score = round(max(0.0, min(100.0, raw_score)), 1)
 
@@ -151,11 +157,7 @@ def render_rationale_template(
 ) -> str:
     """Render a structured 5-layer General-to-Specific Markdown blueprint."""
     resolved = infer_domain_profile("", "generic" if profile == "auto" else profile)
-    decision_list = (
-        [str(d).strip() for d in decisions if str(d).strip()]
-        if decisions
-        else ["Primary Decision"]
-    )
+    decision_list = [str(d).strip() for d in decisions if str(d).strip()] if decisions else ["Primary Decision"]
     door_label = "One-Way Door (Irreversible)" if door_type == "one_way" else "Two-Way Door (Reversible)"
     lines = [
         f"# Proposal Rationale: {title}",

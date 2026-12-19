@@ -66,7 +66,9 @@ def audit_rationale_fsm(
         },
         {
             "id": "LAW_02_PREMORTEM_FAILURE",
-            "passed": present_count >= 2 and len(report.missing_layers) == 0 or "Threat Model / Failure Mode" not in report.missing_layers,
+            "passed": present_count >= 2
+            and len(report.missing_layers) == 0
+            or "Threat Model / Failure Mode" not in report.missing_layers,
             "detail": "Layer 2 identifies concrete failure modes, CWEs, or downside asymmetry.",
         },
         {
@@ -86,7 +88,9 @@ def audit_rationale_fsm(
         },
         {
             "id": "LAW_06_FALSIFIABLE_BOUNDARY",
-            "passed": "RAT-032" not in findings_ids and "RAT-033" not in findings_ids and metrics.get("todo_tbd_hits", 0) == 0,
+            "passed": "RAT-032" not in findings_ids
+            and "RAT-033" not in findings_ids
+            and metrics.get("todo_tbd_hits", 0) == 0,
             "detail": "Layer 5 defines falsifiable edge cases/kill criteria with zero unresolved TODO/TBD.",
         },
         {

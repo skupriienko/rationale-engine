@@ -59,13 +59,19 @@ def evaluate_tradeoff_matrix(
                 raise ValueError(f"Option '{name}' scores must be a mapping.")
             raw = sum(w_map[c] * float(scores.get(c, 0.0)) for c in w_map)
             comp = float(opt.get("complexity", 0.0)) * complexity_weight
-            ranked.append(OptionScore(option=name, raw_weighted_score=raw, net_score=raw - comp, complexity_penalty=comp))
+            ranked.append(
+                OptionScore(option=name, raw_weighted_score=raw, net_score=raw - comp, complexity_penalty=comp)
+            )
         ranked.sort(key=lambda item: item.net_score, reverse=True)
         return ranked
 
     baseline = _score_all(norm_weights)
     winner = baseline[0].option
-    margin = round(baseline[0].net_score - baseline[1].net_score, 4) if len(baseline) > 1 else round(baseline[0].net_score, 4)
+    margin = (
+        round(baseline[0].net_score - baseline[1].net_score, 4)
+        if len(baseline) > 1
+        else round(baseline[0].net_score, 4)
+    )
 
     flips: list[dict[str, Any]] = []
     if len(baseline) > 1:

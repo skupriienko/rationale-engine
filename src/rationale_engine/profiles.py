@@ -425,10 +425,7 @@ def register_domain_profile(
         "Bind the choice to concrete operational mechanisms and owners.",
         "Define stress edge cases and falsifiable kill/rollback criteria.",
     )
-    specs = tuple(
-        (layer_titles[i].strip(), prompts[i].strip(), (layer_titles[i].strip().lower(),))
-        for i in range(5)
-    )
+    specs = tuple((layer_titles[i].strip(), prompts[i].strip(), (layer_titles[i].strip().lower(),)) for i in range(5))
     profile = DomainProfile(
         slug=clean_slug,
         name=name.strip() or clean_slug,
