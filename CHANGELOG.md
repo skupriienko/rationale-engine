@@ -2,6 +2,10 @@
 
 All notable changes to `rationale-engine` are documented here.
 
+## [2.0.5] - 2026-12-22
+
+- Resolve rust/Cargo.toml version lag (2.0.3 -> 2.0.5) and synchronize pyproject.toml, rust/Cargo.toml, and package __version__ for v2.0.5.
+
 ## [2.0.3] - 2026-12-12
 
 ### Changed
