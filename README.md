@@ -15,9 +15,9 @@ Architecture docs rot into changelog lists (`"Switched to Redis"`), while RLHF m
 
 ---
 
-## The Problem — Architecture docs rot into changelog lists (`"Switched to Redis"`), while RLHF models flatter weak proposals and bury irreversible bets.
+## The Problem
 
-See [Architecture](docs/ARCHITECTURE.md) and [Competitive Research](docs/COMPETITIVE_RESEARCH.md) for details.
+Architecture docs rot into changelog lists (`"Switched to Redis"`), while RLHF models flatter weak proposals and bury irreversible bets. Teams lose the causal *why*, threat model, rejected alternatives, and falsifiable kill criteria behind critical changes. `rationale-engine` enforces 5-layer first-principles verification deterministically in under 80 µs with zero runtime dependencies.
 
 ## Before & After in One Deterministic Pass
 
@@ -194,15 +194,17 @@ ruff check src tests examples && mypy --strict src/rationale_engine && pytest -W
 
 ## Competitive Comparison Matrix
 
-| Capability | `rationale-engine` | Heavy Framework | Manual Scripts |
-| :--- | :--- | :--- | :--- |
-| Runtime dependencies | `0` (pure stdlib) | Heavy transitive tree | Ad-hoc |
-| Determinism & repeatability | Deterministic / reproducible | Nondeterministic / config-heavy | Fragile |
-| Safety & validation | Strict contracts + fallback | Partial | None |
-| Native acceleration | Optional `#![forbid(unsafe_code)]` Rust | Rarely | None |
-| Documentation standard | Reader-first (`ARCHITECTURE` + `COMPETITIVE_RESEARCH`) | Varies | Minimal |
+| Capability | `rationale-engine` | MADR 4.0 | `adr-tools` | Log4brains | Structurizr |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Automated 5-layer rationale verification | Yes (42 epistemic rules) | Template only | None | None | None |
+| MCDA +/-15% sensitivity analysis | Built-in (`mcda.py`) | Manual prose | None | None | None |
+| Pre-mortem & One-Way Door FSM gate | Built-in (`fsm.py`) | Optional section | None | None | None |
+| Runtime dependencies | `0` (pure stdlib) | None (Markdown) | Bash + Unix | Node.js / npm | JVM / SaaS |
+| Native Rust UTF-8 scanner | Optional (`#![forbid(unsafe_code)]`) | N/A | None | None | None |
+| Stdio MCP server for AI agents | Built-in (12 tools) | None | None | None | None |
+| Searchable static web portal | SVG scorecard only | External SSG | None | Built-in | Built-in |
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the dual-plane pipeline and [docs/COMPETITIVE_RESEARCH.md](docs/COMPETITIVE_RESEARCH.md) for the full comparison matrix against MADR 4.0, adr-tools, and LangGraph/CrewAI.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the dual-plane pipeline and [docs/COMPETITIVE_RESEARCH.md](docs/COMPETITIVE_RESEARCH.md) for the full comparison against MADR 4.0, `adr-tools`, Log4brains, Structurizr, and SAP LeanIX.
 
 See [docs/spec.md](docs/spec.md), [docs/ARCHITECTURE_AND_RATIONALE.md](docs/ARCHITECTURE_AND_RATIONALE.md), [docs/USAGE_AND_EXAMPLES.md](docs/USAGE_AND_EXAMPLES.md), and [docs/SPECIFICATION_AND_LIMITATIONS.md](docs/SPECIFICATION_AND_LIMITATIONS.md) for formal specifications.
 
