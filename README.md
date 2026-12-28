@@ -15,6 +15,10 @@ Architecture docs rot into changelog lists (`"Switched to Redis"`), while RLHF m
 
 ---
 
+## The Problem — Architecture docs rot into changelog lists (`"Switched to Redis"`), while RLHF models flatter weak proposals and bury irreversible bets.
+
+See [Architecture](docs/ARCHITECTURE.md) and [Competitive Research](docs/COMPETITIVE_RESEARCH.md) for details.
+
 ## Before & After in One Deterministic Pass
 
 Pass raw proposals through `run_rationale_chain()` or `rationale-engine chain`:
@@ -84,6 +88,13 @@ pip install -e ".[dev]"
 ```
 
 ---
+
+## Quickstart
+
+```bash
+pip install -e .
+rationale-engine --help
+```
 
 ## 30-Second Python Quickstart
 
@@ -180,6 +191,18 @@ ruff check src tests examples && mypy --strict src/rationale_engine && pytest -W
 
 - **Best Fit:** Architecture Decision Records (ADRs), RFCs, migrations, security hardening, executive strategy memos, product bets, and research protocols.
 - **Do NOT Use On:** Machine wire formats (`JSON-RPC`, `Protobuf`, `SQL DDL`), trivial typo fixes, or routine formatting commits.
+
+## Competitive Comparison Matrix
+
+| Capability | `rationale-engine` | Heavy Framework | Manual Scripts |
+| :--- | :--- | :--- | :--- |
+| Runtime dependencies | `0` (pure stdlib) | Heavy transitive tree | Ad-hoc |
+| Determinism & repeatability | Deterministic / reproducible | Nondeterministic / config-heavy | Fragile |
+| Safety & validation | Strict contracts + fallback | Partial | None |
+| Native acceleration | Optional `#![forbid(unsafe_code)]` Rust | Rarely | None |
+| Documentation standard | Reader-first (`ARCHITECTURE` + `COMPETITIVE_RESEARCH`) | Varies | Minimal |
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the dual-plane pipeline and [docs/COMPETITIVE_RESEARCH.md](docs/COMPETITIVE_RESEARCH.md) for the full comparison matrix against MADR 4.0, adr-tools, and LangGraph/CrewAI.
 
 See [docs/spec.md](docs/spec.md), [docs/ARCHITECTURE_AND_RATIONALE.md](docs/ARCHITECTURE_AND_RATIONALE.md), [docs/USAGE_AND_EXAMPLES.md](docs/USAGE_AND_EXAMPLES.md), and [docs/SPECIFICATION_AND_LIMITATIONS.md](docs/SPECIFICATION_AND_LIMITATIONS.md) for formal specifications.
 
